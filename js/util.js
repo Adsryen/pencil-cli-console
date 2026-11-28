@@ -8,7 +8,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function fmtK(n){n=n||0;return n>=1000?(n/1000).toFixed(1)+'k':String(n);}
 function fmtDur(ms){if(!ms)return '0秒';const s=Math.round(ms/1000);if(s<60)return s+' 秒';return Math.floor(s/60)+' 分 '+(s%60)+' 秒';}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch{try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return true;}catch{return false;}}}
-const TOOL_IC={execute:'⚡',get_app_state:'👁',screenshot:'📷',spawn_agents:'🧩',read_file:'📄',list_dir:'📁',find_files:'🔎'};
+const TOOL_IC={execute:'⚡',get_app_state:'👁',screenshot:'📷',spawn_agents:'🧩',read_file:'📄',list_dir:'📁',find_files:'🔎',write_file:'✍️',delete_file:'🗑️',get_style:'🎨',save:'💾',open_canvas:'🖼️',start_task:'🚀',browser:'🌐',read_skill:'📖'};
 
 // 轻量安全 Markdown -> HTML：先抽围栏代码块，再转义其余，最后加粗/斜体/行内码/链接/标题/列表/段落
 function md(src){

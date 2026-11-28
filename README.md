@@ -29,6 +29,7 @@ pen.dev 是一款优秀的 AI 原生设计工具，但实践中有两处限制�
 - **视觉自查闭环** —— agent 截取的图会作为图片内容回喂进对话，让支持视觉的模型能自查自己的布局并迭代。
 - **零 npm 依赖** —— 只用 Node.js 内置模块和全局 `fetch`。无需安装步骤，没有 lockfile 烦恼。
 - **画布在官方 App 里看** —— 桌面 App 始终是渲染的唯一真相源；控制台从不在服务端复制或缓存画布图像。
+- **全量工具** —— agent 运行时从 `tools/list` 自动暴露 pen.dev MCP 的全部工具（execute / save / get_style / open_canvas / start_task / browser / read_skill…，pen.dev 以后新增工具会自动继承），并自带本地 `read_file / list_dir / find_files / write_file / delete_file`，可直接读写本机项目源码（用于"照现有代码复现 UI"等任务）。
 
 ## 工作原理
 
@@ -125,6 +126,7 @@ npm start
 - HTTP 服务只绑定 **127.0.0.1**；绝不暴露到你的网络。
 - 你的中转站 API Key 存放在**浏览器 `localStorage`**，随每个请求发给本地服务，由它转发给你的中转站。服务端**从不写盘**、也从不记录。
 - MCP 可执行文件每次调用都带硬超时拉起，且只传上面那组固定参数 —— Web 层不存在任意命令执行。
+- `write_file / delete_file` 会改动本机文件。默认不限根目录（本机单用户工具），**生产强烈建议设置 `PEN_AGENT_FS_ROOTS`**（`path.delimiter` 分隔的白名单目录）把读写限制在项目内；`delete_file` 只删文件、拒绝删目录，`write_file` 限 1MB。agent 不含执行任意 shell 命令的工具。
 
 ## 常见问题
 

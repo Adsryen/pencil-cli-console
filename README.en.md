@@ -29,6 +29,7 @@ pen.dev is an excellent AI-native design tool, but two constraints bite hard in 
 - **Visual self-check loop** — screenshots taken by the agent are fed back into the conversation as image content, so a vision-capable model can inspect its own layout and iterate.
 - **Zero npm dependencies** — Node.js builtins and global `fetch` only. No install step, no lockfile churn.
 - **Canvas viewed in the official app** — the desktop app remains the single source of truth for rendering; the console never duplicates or caches canvas imagery server-side.
+- **Full tool surface** — at runtime the agent auto-exposes every pen.dev MCP tool from `tools/list` (execute / save / get_style / open_canvas / start_task / browser / read_skill…; new pen.dev tools are inherited automatically) and adds local `read_file / list_dir / find_files / write_file / delete_file`, so it can read and write your project source directly (e.g. "reproduce the current code's UI").
 
 ## How it works
 
@@ -125,6 +126,7 @@ All three relay settings persist in `localStorage` and are reloaded on page open
 - The HTTP server binds to **127.0.0.1 only**; it is never exposed to your network.
 - Your relay API key lives in **browser `localStorage`** and is sent per-request to the local server, which forwards it to your relay. It is **never written to disk** by the server and never logged.
 - The MCP executable is spawned per call with a hard timeout, and only the fixed argument set above is ever passed — no arbitrary command execution from the web layer.
+- `write_file / delete_file` modify local files. By default there is no root restriction (single-user local tool), but you **should set `PEN_AGENT_FS_ROOTS`** (a `path.delimiter`-separated allowlist) to bound reads/writes to your projects; `delete_file` only removes files (refuses directories) and `write_file` caps at 1MB. The agent has no tool for executing arbitrary shell commands.
 
 ## Troubleshooting
 

@@ -1,13 +1,14 @@
-// 自有 agent 循环：直连 OpenAI 兼容 endpoint（用户的中转站），工具 = pen.dev MCP
-// api key 仅在内存中随请求发给中转站，绝不落盘/打印
-// 产出结构化 transcript（blocks + usage + 计时），供前端渲染会话记录 / 工具调用 / 用量统计
-import { callTool, textOf, imagesOf } from './mcp.mjs';
+// 自有 agent 循环：直连 OpenAI 兼容 endpoint（用户的中转站）。
+// 工具 = ① pen.dev MCP 全量工具（运行时从 tools/list 自动暴露，pen.dev 加了新工具会自动继承）
+//        ② 本地自研工具（screenshot 便捷封装 + read_file/list_dir/find_files/write_file/delete_file）
+// api key 仅在内存中随请求发给中转站，绝不落盘/打印。
+import { callTool, textOf, imagesOf, listTools } from './mcp.mjs';
 import { callModel } from './providers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// 本地文件读取根目录白名单（env PEN_AGENT_FS_ROOTS，用 path.delimiter 分隔）。
-// 未设置时不限制（本机 127.0.0.1 单用户工具，供 agent 读项目源码复现 UI）。
+// 本地文件读写根目录白名单（env PEN_AGENT_FS_ROOTS，用 path.delimiter 分隔）。
+// 未设置时不限制（本机 127.0.0.1 单用户工具）；生产建议设置以约束 write_file/delete_file。
 const FS_ROOTS = (process.env.PEN_AGENT_FS_ROOTS || '').split(path.delimiter).map((s) => s.trim()).filter(Boolean);
 function fsAllowed(p) {
   if (!FS_ROOTS.length) return true;
@@ -16,7 +17,6 @@ function fsAllowed(p) {
 }
 
 let _skillCache = null;
-// 拉取 pen.dev 技能文档（read_skill + execute.md），默认缓存，force 时重取
 export async function loadSkill(force = false) {
   if (_skillCache && !force) return _skillCache;
   const a = await callTool('read_skill', {});
@@ -25,65 +25,80 @@ export async function loadSkill(force = false) {
   return _skillCache;
 }
 
-const SYSTEM = `你是 pen.dev 画布上的设计 agent，通过工具直接创建/修改 .pen 设计并实时呈现。
+const SYSTEM = `你是 pen.dev 画布上的设计 agent，通过工具直接创建/修改 .pen 设计并实时呈现，同时可读写本机文件。
 规则：
-- 用 execute 工具写 JavaScript 片段操作画布（Insert/Update/Get/Replace/FindEmptySpace/Print/TakeScreenshot）。
-- 每加一个节点都要设 name 属性；不要设 id。
-- 用 placeholder:true 标记正在创作的根框，做完再 Update 去掉。
-- 做完一个区块就 screenshot 自查布局是否塌陷/溢出/对比度不足，发现问题直接改，不要推倒重来。
-- 需要多路并行对比时，用 spawn_agents 一次扇出多个内置 agent（不受套餐并发限制），每个给不同 containerNodes。
-- 你可以用 read_file / list_dir / find_files 读取本机项目源码与资源（当用户给出本地路径、要求"照现有代码复现 UI"时，先用这些工具去看，不要说读不了）。
-- 遵循 pen.dev schema：不支持百分比/vh/calc；text 必须有 fill 才可见；layout 只在 frame 上。`;
+- 画布：用 execute 写 JavaScript 片段（Insert/Update/Get/Replace/FindEmptySpace/Print/TakeScreenshot）；每加节点设 name、不要设 id；新根框用 placeholder:true，做完 Update 去掉；每完成一个区块就 screenshot 自查布局/溢出/对比度并直接修。
+- 遵循 pen.dev schema：不支持百分比/vh/calc；text 必须有 fill 才可见；layout 只在 frame 上。
+- 并行：需要多方案对比时用 spawn_agents 扇出多个内置 agent（不受套餐并发限制），各自给 containerNodes。
+- 本地文件：用户给出本地路径或要求"照现有代码复现 UI"时，先用 list_dir / find_files / read_file 去看项目源码，不要说读不了；需要产出/修改文件时用 write_file，删除用 delete_file（仅限允许的根目录内，禁删目录）。
+- 其它 pen.dev 能力（get_style 取风格、save 保存、open_canvas 打开文档、start_task 起任务、browser 浏览器）都可直接调用。`;
 
-// 兼容各种中转站 base：已含 /chat/completions 直接用；否则补版本段和路径
-// （URL 组装与请求格式已迁到 providers.mjs，这里不再重复实现）
-
-// 暴露给模型的画布工具集（映射到 pen.dev MCP）
-const TOOLS = [
-  { type: 'function', function: { name: 'execute', description: '执行 pen.dev 画布 DSL(JS) 片段以创建/修改设计。返回新建节点 id 与 Print 输出。', parameters: { type: 'object', properties: { input: { type: 'string', description: 'JS 片段' } }, required: ['input'] } } },
-  { type: 'function', function: { name: 'get_app_state', description: '读取当前画布与账号状态。', parameters: { type: 'object', properties: {} } } },
-  { type: 'function', function: { name: 'screenshot', description: '渲染指定节点为图片，供你视觉自查。', parameters: { type: 'object', properties: { nodeIds: { type: 'array', items: { type: 'string' } } }, required: ['nodeIds'] } } },
-  { type: 'function', function: { name: 'spawn_agents', description: '扇出 N 个内置 designer agent 并行工作（不受套餐并发限制），各自在给定 containerNodes 内完成 prompt。', parameters: { type: 'object', properties: { config: { type: 'array', items: { type: 'object', properties: { prompt: { type: 'string' }, containerNodes: { type: 'array', items: { type: 'string' } } }, required: ['prompt', 'containerNodes'] } } }, required: ['config'] } } },
-  { type: 'function', function: { name: 'read_file', description: '读取本机文本文件内容（用于查看项目源码/样式/配置）。返回内容可能被截断。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' }, maxBytes: { type: 'number', description: '最多读取字节数，默认 200000' } }, required: ['path'] } } },
+// ---------- ② 本地自研工具定义 ----------
+const LOCAL_TOOLS = [
+  { type: 'function', function: { name: 'screenshot', description: '渲染指定节点为图片，供你视觉自查（等价 execute 的 TakeScreenshot）。', parameters: { type: 'object', properties: { nodeIds: { type: 'array', items: { type: 'string' } } }, required: ['nodeIds'] } } },
+  { type: 'function', function: { name: 'read_file', description: '读取本机文本文件内容（查看项目源码/样式/配置）。可能截断。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' }, maxBytes: { type: 'number', description: '最多读取字节数，默认 200000' } }, required: ['path'] } } },
   { type: 'function', function: { name: 'list_dir', description: '列出本机某目录下的条目（文件/子目录）。', parameters: { type: 'object', properties: { path: { type: 'string', description: '目录绝对路径' } }, required: ['path'] } } },
-  { type: 'function', function: { name: 'find_files', description: '在目录中递归查找匹配扩展名的文件（如 .tsx/.css/.js），用于快速定位 UI 源码。', parameters: { type: 'object', properties: { dir: { type: 'string', description: '起始目录绝对路径' }, ext: { type: 'string', description: '逗号分隔的扩展名，如 tsx,ts,css,js；留空列全部' }, max: { type: 'number', description: '最多返回条数，默认 200' } }, required: ['dir'] } } },
+  { type: 'function', function: { name: 'find_files', description: '递归查找匹配扩展名的文件（如 tsx,css,js），自动跳过 node_modules/.git 等。', parameters: { type: 'object', properties: { dir: { type: 'string', description: '起始目录绝对路径' }, ext: { type: 'string', description: '逗号分隔扩展名；留空列全部' }, max: { type: 'number', description: '最多返回条数，默认 200' } }, required: ['dir'] } } },
+  { type: 'function', function: { name: 'write_file', description: '写入/覆盖本机文本文件（UTF-8）。仅限允许的根目录内；append=true 追加。用于生成代码或修改文件。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' }, content: { type: 'string', description: '要写入的内容' }, append: { type: 'boolean', description: '是否追加，默认覆盖' } }, required: ['path', 'content'] } } },
+  { type: 'function', function: { name: 'delete_file', description: '删除本机单个文件（仅限允许根目录内，禁止删除目录）。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' } }, required: ['path'] } } },
 ];
 
-// 单个工具调用 -> MCP 转发 / 本地文件读取（导出供测试）
+// ---------- ① MCP 全量工具（动态，缓存）----------
+let _mcpToolsCache = null;
+async function mcpToolDefs(force = false) {
+  if (_mcpToolsCache && !force) return _mcpToolsCache;
+  try {
+    const list = await listTools();
+    _mcpToolsCache = (list || []).filter((t) => t && t.name).map((t) => ({
+      type: 'function',
+      function: { name: t.name, description: t.description || t.name, parameters: t.inputSchema || { type: 'object', properties: {} } },
+    }));
+  } catch { _mcpToolsCache = []; }
+  return _mcpToolsCache;
+}
+
+// 合并工具定义：MCP 全量 + 本地（本地名不覆盖 MCP 同名）
+export async function getToolDefinitions(force = false) {
+  const mcp = await mcpToolDefs(force);
+  const names = new Set(mcp.map((t) => t.function.name));
+  return [...mcp, ...LOCAL_TOOLS.filter((t) => !names.has(t.function.name))];
+}
+
+// ---------- 工具执行路由 ----------
+async function forwardMcp(name, a, uri) {
+  // execute / spawn_agents 需要绑定当前会话文档 uri
+  if (name === 'execute') { const o = await callTool('execute', { uri, input: a.input }); return { content: textOf(o), imgs: imagesOf(o) }; }
+  if (name === 'spawn_agents') { const o = await callTool('spawn_agents', { uri, config: a.config }); return { content: textOf(o) }; }
+  const o = await callTool(name, a);
+  return { content: textOf(o), imgs: imagesOf(o) };
+}
+
+// 单个工具调用 -> 本地处理 或 MCP 转发（导出供测试）
 export async function runTool(tc, uri) {
+  const a = tc.args || {};
   switch (tc.name) {
-    case 'execute': { const o = await callTool('execute', { uri, input: tc.args.input }); return { content: textOf(o), imgs: imagesOf(o) }; }
-    case 'get_app_state': { const o = await callTool('get_app_state', {}); return { content: textOf(o) }; }
-    case 'screenshot': { const ids = (tc.args.nodeIds || []).map((x) => JSON.stringify(x)).join(','); const o = await callTool('execute', { uri, input: `TakeScreenshot([${ids}])` }); return { content: textOf(o), imgs: imagesOf(o) }; }
-    case 'spawn_agents': { const o = await callTool('spawn_agents', { uri, config: tc.args.config }); return { content: textOf(o) }; }
+    case 'screenshot': { const ids = (a.nodeIds || []).map((x) => JSON.stringify(x)).join(','); const o = await callTool('execute', { uri, input: `TakeScreenshot([${ids}])` }); return { content: textOf(o), imgs: imagesOf(o) }; }
     case 'read_file': {
-      const p = String(tc.args.path || '');
-      if (!fsAllowed(p)) return { content: 'FORBIDDEN: 路径不在允许根目录内（PEN_AGENT_FS_ROOTS）' };
+      const p = String(a.path || ''); if (!fsAllowed(p)) return { content: 'FORBIDDEN: 路径不在允许根目录内（PEN_AGENT_FS_ROOTS）' };
       try {
         const st = fs.statSync(p); if (st.isDirectory()) return { content: 'ERROR: 是目录，请用 list_dir' };
-        const max = Math.min(tc.args.maxBytes || 200000, 1000000);
+        const max = Math.min(a.maxBytes || 200000, 1000000);
         const fd = fs.openSync(p, 'r'); const buf = Buffer.alloc(max); const n = fs.readSync(fd, buf, 0, max, 0); fs.closeSync(fd);
-        const txt = buf.slice(0, n).toString('utf8');
-        return { content: txt + (st.size > n ? `\n\n[已截断：共 ${st.size} 字节，仅显示前 ${n}]` : '') };
+        return { content: buf.slice(0, n).toString('utf8') + (st.size > n ? `\n\n[已截断：共 ${st.size} 字节，仅显示前 ${n}]` : '') };
       } catch (e) { return { content: 'ERROR: ' + (e.message || e) }; }
     }
     case 'list_dir': {
-      const p = String(tc.args.path || '');
-      if (!fsAllowed(p)) return { content: 'FORBIDDEN: 路径不在允许根目录内' };
+      const p = String(a.path || ''); if (!fsAllowed(p)) return { content: 'FORBIDDEN: 路径不在允许根目录内' };
       try {
         const ents = fs.readdirSync(p, { withFileTypes: true });
-        const lines = ents.slice(0, 500).map((d) => {
-          try { const full = path.join(p, d.name); return d.isDirectory() ? `DIR  ${d.name}/` : `FILE ${d.name} (${fs.statSync(full).size}B)`; }
-          catch { return d.isDirectory() ? `DIR  ${d.name}/` : `FILE ${d.name}`; }
-        });
+        const lines = ents.slice(0, 500).map((d) => { try { return d.isDirectory() ? `DIR  ${d.name}/` : `FILE ${d.name} (${fs.statSync(path.join(p, d.name)).size}B)`; } catch { return d.isDirectory() ? `DIR  ${d.name}/` : `FILE ${d.name}`; } });
         return { content: lines.join('\n') + (ents.length > 500 ? `\n[共 ${ents.length} 项，仅显示前 500]` : '') };
       } catch (e) { return { content: 'ERROR: ' + (e.message || e) }; }
     }
     case 'find_files': {
-      const dir = String(tc.args.dir || '');
-      if (!fsAllowed(dir)) return { content: 'FORBIDDEN: 路径不在允许根目录内' };
-      const exts = String(tc.args.ext || '').split(',').map((s) => s.trim().replace(/^\./, '').toLowerCase()).filter(Boolean);
-      const max = Math.min(tc.args.max || 200, 1000);
+      const dir = String(a.dir || ''); if (!fsAllowed(dir)) return { content: 'FORBIDDEN: 路径不在允许根目录内' };
+      const exts = String(a.ext || '').split(',').map((s) => s.trim().replace(/^\./, '').toLowerCase()).filter(Boolean);
+      const max = Math.min(a.max || 200, 1000);
       const skip = new Set(['node_modules', '.git', '.data', 'dist', 'build', '.next', '.cache', '.trae']);
       const out = [];
       (function walk(d, depth) {
@@ -98,16 +113,29 @@ export async function runTool(tc, uri) {
       })(dir, 0);
       return { content: out.length ? out.join('\n') : '（未找到匹配文件）' };
     }
-    default: return { content: 'unknown tool: ' + tc.name };
+    case 'write_file': {
+      const p = String(a.path || ''); if (!fsAllowed(p)) return { content: 'FORBIDDEN: 路径不在允许根目录内（PEN_AGENT_FS_ROOTS）' };
+      const content = typeof a.content === 'string' ? a.content : '';
+      if (Buffer.byteLength(content) > 1024 * 1024) return { content: 'ERROR: 内容过大（>1MB）' };
+      try {
+        fs.mkdirSync(path.dirname(p), { recursive: true });
+        if (a.append && fs.existsSync(p)) fs.appendFileSync(p, content, 'utf8'); else fs.writeFileSync(p, content, 'utf8');
+        return { content: `OK 已${a.append ? '追加' : '写入'} ${p}（${Buffer.byteLength(content)} 字节）` };
+      } catch (e) { return { content: 'ERROR: ' + (e.message || e) }; }
+    }
+    case 'delete_file': {
+      const p = String(a.path || ''); if (!fsAllowed(p)) return { content: 'FORBIDDEN: 路径不在允许根目录内' };
+      try { const st = fs.statSync(p); if (st.isDirectory()) return { content: 'ERROR: 拒绝删除目录，只允许删除文件' }; fs.rmSync(p); return { content: `OK 已删除 ${p}` }; }
+      catch (e) { return { content: 'ERROR: ' + (e.message || e) }; }
+    }
+    default: return forwardMcp(tc.name, a, uri);
   }
 }
 
-// opts: { uri, history, userText, model, apiKey, baseUrl, onEvent, signal, maxSteps }
-// 事件流：{type:'meta'|'thinking'|'assistant'|'tool'|'tool_result'|'usage'|'done'|'error'}
+// opts: { uri, history, userText, model, apiKey, baseUrl, providerType, context, onEvent, signal, maxSteps }
 export async function runAgent(opts) {
   const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], onEvent = () => {}, signal, maxSteps = 28 } = opts;
-  const skill = await loadSkill();
-  // 「指定组件」上下文：把用户挂上来的图层/组件 id+name 前置说明，agent 用 Get(id) 精确定位
+  const [skill, tools] = await Promise.all([loadSkill(), getToolDefinitions()]);
   const ctxList = (context || []).filter((c) => c && c.id);
   const ctxPre = ctxList.length
     ? `【用户指定组件/图层作为本次上下文，请先用 Get(id,{depth:2}) 读取其结构，再仅针对这些节点操作，不要改动无关内容】\n` +
@@ -123,7 +151,6 @@ export async function runAgent(opts) {
   const blocks = [];
   const usage = { input: 0, output: 0, cacheRead: 0, total: 0, rounds: 0, context: 0 };
   let finalText = '';
-  let curText = null; // 当前文本块引用
 
   onEvent({ type: 'meta', startedAt: started, model });
 
@@ -131,7 +158,7 @@ export async function runAgent(opts) {
     if (signal?.aborted) { onEvent({ type: 'error', message: '已停止' }); break; }
     const t0 = Date.now();
     let resp;
-    try { resp = await callModel(providerType, { baseUrl, apiKey, model, messages: msgs, tools: TOOLS, signal }); }
+    try { resp = await callModel(providerType, { baseUrl, apiKey, model, messages: msgs, tools, signal }); }
     catch (e) {
       if (e?.name === 'AbortError') { onEvent({ type: 'error', message: '已停止' }); break; }
       throw e;
@@ -140,19 +167,17 @@ export async function runAgent(opts) {
     usage.rounds++;
     usage.input += resp.usage.input; usage.output += resp.usage.output;
     usage.cacheRead += resp.usage.cacheRead; usage.total = usage.input + usage.output;
-    usage.context = Math.max(usage.context, resp.usage.input); // 最近一轮输入≈已用上下文
+    usage.context = Math.max(usage.context, resp.usage.input);
     onEvent({ type: 'thinking', ms: thinkMs });
     onEvent({ type: 'usage', usage, elapsedMs: Date.now() - started });
 
     if (resp.text) {
       finalText += (finalText ? '\n' : '') + resp.text;
-      curText = { type: 'text', text: resp.text };
-      blocks.push(curText);
+      blocks.push({ type: 'text', text: resp.text });
       onEvent({ type: 'assistant', text: resp.text });
     }
     if (!resp.toolCalls.length) break;
 
-    // 本轮工具调用 -> 归入一个 tools 块
     const group = { type: 'tools', calls: [] };
     blocks.push(group);
     msgs.push({ role: 'assistant', content: resp.text || '', tool_calls: resp.toolCalls.map((tc) => ({ id: tc.id, type: 'function', function: { name: tc.name, arguments: JSON.stringify(tc.args) } })) });

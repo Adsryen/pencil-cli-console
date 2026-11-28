@@ -88,6 +88,12 @@ export function callTool(name, args, timeoutMs = 280000) {
   return cfg.transport === 'http' ? callHttp(name, args) : callStdio(name, args, timeoutMs);
 }
 
+// 返回 MCP 服务器暴露的工具数组 [{name, description, inputSchema}]
+export async function listTools() {
+  const out = await callTool('__list__', {});
+  return out?.result?.tools || [];
+}
+
 // ---------- 结果归一化 ----------
 export function textOf(out) {
   if (out?.error) return 'ERROR: ' + (out.error.message || JSON.stringify(out.error));
