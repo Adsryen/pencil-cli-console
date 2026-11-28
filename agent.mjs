@@ -1,5 +1,6 @@
 // 自有 agent 循环：直连 OpenAI 兼容 endpoint（用户的中转站），工具 = pen.dev MCP
-// 与原版逻辑保持一致；api key 仅在内存中随请求发给中转站，绝不落盘/打印
+// api key 仅在内存中随请求发给中转站，绝不落盘/打印
+// 产出结构化 transcript（blocks + usage + 计时），供前端渲染会话记录 / 工具调用 / 用量统计
 import { callTool, textOf, imagesOf } from './mcp.mjs';
 
 let _skillCache = null;
@@ -31,10 +32,10 @@ function joinUrl(base, tail) {
   return b + tail;
 }
 
-async function callModel({ baseUrl, apiKey, model, messages, tools }) {
+async function callModel({ baseUrl, apiKey, model, messages, tools, signal }) {
   const url = joinUrl(baseUrl, '/chat/completions');
   const r = await fetch(url, {
-    method: 'POST',
+    method: 'POST', signal,
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
     body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', temperature: 0.3, stream: false }),
   });
@@ -45,7 +46,15 @@ async function callModel({ baseUrl, apiKey, model, messages, tools }) {
     let args = {}; try { args = JSON.parse(tc.function.arguments || '{}'); } catch {}
     return { id: tc.id, name: tc.function.name, args };
   });
-  return { text: m.content || '', toolCalls };
+  // 中转站返回的 token 用量（字段名各家略有差异，做兼容）
+  const u = j.usage || {};
+  const usage = {
+    input: u.prompt_tokens ?? u.input_tokens ?? 0,
+    output: u.completion_tokens ?? u.output_tokens ?? 0,
+    cacheRead: u.prompt_tokens_details?.cached_tokens ?? u.cache_read_input_tokens ?? 0,
+  };
+  usage.total = usage.input + usage.output;
+  return { text: m.content || '', toolCalls, usage };
 }
 
 // 暴露给模型的画布工具集（映射到 pen.dev MCP）
@@ -67,10 +76,10 @@ async function runTool(tc, uri) {
   }
 }
 
-// opts: { uri, history:[{role,content}], userText, model, apiKey, baseUrl, onEvent, maxSteps }
-// onEvent 事件流：{type:'step'|'assistant'|'tool'|'tool_result'|'done'}
+// opts: { uri, history, userText, model, apiKey, baseUrl, onEvent, signal, maxSteps }
+// 事件流：{type:'meta'|'thinking'|'assistant'|'tool'|'tool_result'|'usage'|'done'|'error'}
 export async function runAgent(opts) {
-  const { uri, history = [], userText, model, apiKey, baseUrl, onEvent = () => {}, maxSteps = 28 } = opts;
+  const { uri, history = [], userText, model, apiKey, baseUrl, onEvent = () => {}, signal, maxSteps = 28 } = opts;
   const skill = await loadSkill();
   const msgs = [
     { role: 'system', content: SYSTEM + '\n\n===== pen.dev 技能文档 =====\n' + skill },
@@ -78,26 +87,61 @@ export async function runAgent(opts) {
     { role: 'user', content: userText },
   ];
 
+  const started = Date.now();
+  const blocks = [];
+  const usage = { input: 0, output: 0, cacheRead: 0, total: 0, rounds: 0, context: 0 };
   let finalText = '';
-  for (let step = 0; step < maxSteps; step++) {
-    onEvent({ type: 'step', step });
-    const resp = await callModel({ baseUrl, apiKey, model, messages: msgs, tools: TOOLS });
-    if (resp.text) { onEvent({ type: 'assistant', text: resp.text }); finalText += (finalText ? '\n' : '') + resp.text; }
-    if (!resp.toolCalls.length) { onEvent({ type: 'done' }); return { text: finalText }; }
+  let curText = null; // 当前文本块引用
 
+  onEvent({ type: 'meta', startedAt: started, model });
+
+  for (let step = 0; step < maxSteps; step++) {
+    if (signal?.aborted) { onEvent({ type: 'error', message: '已停止' }); break; }
+    const t0 = Date.now();
+    let resp;
+    try { resp = await callModel({ baseUrl, apiKey, model, messages: msgs, tools: TOOLS, signal }); }
+    catch (e) {
+      if (e?.name === 'AbortError') { onEvent({ type: 'error', message: '已停止' }); break; }
+      throw e;
+    }
+    const thinkMs = Date.now() - t0;
+    usage.rounds++;
+    usage.input += resp.usage.input; usage.output += resp.usage.output;
+    usage.cacheRead += resp.usage.cacheRead; usage.total = usage.input + usage.output;
+    usage.context = Math.max(usage.context, resp.usage.input); // 最近一轮输入≈已用上下文
+    onEvent({ type: 'thinking', ms: thinkMs });
+    onEvent({ type: 'usage', usage, elapsedMs: Date.now() - started });
+
+    if (resp.text) {
+      finalText += (finalText ? '\n' : '') + resp.text;
+      curText = { type: 'text', text: resp.text };
+      blocks.push(curText);
+      onEvent({ type: 'assistant', text: resp.text });
+    }
+    if (!resp.toolCalls.length) break;
+
+    // 本轮工具调用 -> 归入一个 tools 块
+    const group = { type: 'tools', calls: [] };
+    blocks.push(group);
     msgs.push({ role: 'assistant', content: resp.text || '', tool_calls: resp.toolCalls.map((tc) => ({ id: tc.id, type: 'function', function: { name: tc.name, arguments: JSON.stringify(tc.args) } })) });
     const imgs = [];
     for (const tc of resp.toolCalls) {
+      if (signal?.aborted) break;
+      const call = { name: tc.name, args: tc.args, preview: '', ok: true };
+      group.calls.push(call);
       onEvent({ type: 'tool', name: tc.name, args: tc.args });
       let res;
-      try { res = await runTool(tc, uri); } catch (e) { res = { content: 'TOOL ERROR: ' + (e.message || e) }; }
+      try { res = await runTool(tc, uri); } catch (e) { res = { content: 'TOOL ERROR: ' + (e.message || e), error: true }; }
+      call.preview = String(res.content).slice(0, 300);
+      call.ok = !res.error;
       if (res.imgs?.length) imgs.push(...res.imgs);
-      onEvent({ type: 'tool_result', name: tc.name, preview: String(res.content).slice(0, 300), images: res.imgs || [] });
+      onEvent({ type: 'tool_result', name: tc.name, preview: call.preview, ok: call.ok, images: res.imgs || [] });
       msgs.push({ role: 'tool', tool_call_id: tc.id, content: String(res.content).slice(0, 4000) });
     }
-    // 把画布截图作为视觉反馈喂回模型（若模型支持 vision）
     if (imgs.length) msgs.push({ role: 'user', content: [{ type: 'text', text: '[画布实时截图，请据此自查并继续]' }, ...imgs.map((u) => ({ type: 'image_url', image_url: { url: u } }))] });
   }
-  onEvent({ type: 'done', reason: 'maxSteps' });
-  return { text: finalText };
+
+  const message = { role: 'assistant', model, ts: Date.now(), blocks, usage, elapsedMs: Date.now() - started };
+  onEvent({ type: 'done', message });
+  return { text: finalText, message };
 }

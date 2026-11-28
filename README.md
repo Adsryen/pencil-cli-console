@@ -19,6 +19,9 @@ pen.dev is an excellent AI-native design tool, but two constraints bite hard in 
 ## Features
 
 - **Bring-your-own model chat** — stream a full agent conversation (planning steps, tool calls, tool results) over SSE to a single-page web UI; swap relay base URL / key / model at any time.
+- **Conversation history & records** — every chat is persisted locally (`.data/sessions/`, git-ignored) and shown in a sidebar of past sessions. Re-open any session to replay the full transcript: assistant text, thinking rounds, and the complete tool-call log.
+- **Tool-call timeline** — each turn renders a collapsible "N tool calls" list with per-tool status (running / ok / error) and argument preview, mirroring pen.dev's own chat panel.
+- **Usage stats** — a live stats bar reports wall-clock working time, input/output/cache tokens, context used, and model rounds per run (read from the relay's `usage` field).
 - **Parallel agent fan-out** — one request spawns N built-in pen.dev designer agents, each targeting its own container nodes, not limited by the plan's chat parallelism.
 - **Canvas state & inspection** — list top-level frames of the open document, run raw canvas DSL snippets (`execute`), and read app state.
 - **Visual self-check loop** — screenshots taken by the agent are fed back into the conversation as image content, so a vision-capable model can inspect its own layout and iterate.
@@ -88,10 +91,15 @@ All three relay settings persist in `localStorage` and are reloaded on page open
 | `GET` | `/api/state?uri=` | — | `{ appState: string, frames: [{ id, name }] }` — top-level frames for container selection (no images) |
 | `POST` | `/api/execute` | `{ uri, input }` | `{ text, prints, images }` — raw canvas DSL execution |
 | `POST` | `/api/spawn` | `{ uri, config: [{ prompt, containerNodes: [id] }] }` | `{ text }` — fans out N built-in agents; not limited by the plan's chat parallel cap |
-| `POST` | `/api/chat` | `{ uri, history, userText, model, apiKey, baseUrl }` | SSE stream: `{type:'step'}` · `{type:'assistant',text}` · `{type:'tool',name,args}` · `{type:'tool_result',name,preview,images}` · `{type:'done'}` · `{type:'error',message}` |
 | `GET` | `/api/skill?force=1` | — | `{ chars, preview }` — pen.dev skill docs loaded into the system prompt (`force=1` re-reads) |
+| `GET` | `/api/sessions` | — | `{ sessions: [{ id, title, createdAt, updatedAt, model, uri, messageCount }] }` |
+| `POST` | `/api/sessions` | `{ title?, model?, uri? }` | the created session object |
+| `GET` | `/api/sessions/:id` | — | full session incl. all messages (text / tool blocks / usage) |
+| `PATCH` | `/api/sessions/:id` | `{ title?, uri? }` | updated session |
+| `DELETE` | `/api/sessions/:id` | — | `{ ok: boolean }` |
+| `POST` | `/api/chat` | `{ uri?, sessionId?, userText, model, apiKey, baseUrl }` | SSE stream: `{type:'session',sessionId,title}` · `{type:'meta'}` · `{type:'thinking',ms}` · `{type:'usage',usage,elapsedMs}` · `{type:'assistant',text}` · `{type:'tool',name,args}` · `{type:'tool_result',name,preview,ok}` · `{type:'done',message}` · `{type:'error',message}`. If `sessionId` is omitted a new session is created; the user and assistant messages are persisted server-side. |
 
-> Note: the earlier `/api/shot` endpoint is **removed** — there is no canvas image display in the console by design.
+> Note: the earlier `/api/shot` endpoint is **removed** — there is no canvas image display in the console by design. Session transcripts are stored under `.data/sessions/` (git-ignored); your relay API key is never written there.
 
 ## Security notes
 
