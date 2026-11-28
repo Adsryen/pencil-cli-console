@@ -1,6 +1,6 @@
 /* app.js — 事件绑定 + 启动初始化（初始化调用全站唯一入口，勿在其他文件顶层调用） */
 $('#send').onclick=sendChat;$('#stop').onclick=()=>{if(CTRL)CTRL.abort();};
-$('#input').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')sendChat();});
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}});
 $('#newSess').onclick=newSession;$('#refresh').onclick=refresh;
 $('#docsRefresh').onclick=loadDocuments;$('#uriToggle').onclick=toggleDocMode;
 $('#uri').onchange=refresh;
