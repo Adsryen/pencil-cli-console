@@ -23,10 +23,14 @@ $('#uriManual').addEventListener('keydown',e=>{if(e.key==='Enter')refresh();});
 $('#attachSel').onclick=attachSelected;
 $('#monitor').onclick=monitorCanvas;
 $('#compSearch').addEventListener('input',renderComponents);
+// 运行日志抽屉
+$('#logToggle').onclick=()=>$('#logDrawer').classList.add('open');
+$('#logClose').onclick=()=>$('#logDrawer').classList.remove('open');
+$('#logClear').onclick=()=>{$('#log').textContent='';};
 $('#cfgBtn').onclick=()=>openCfg('model');$('#cfgClose').onclick=closeCfg;$('#cfgSave').onclick=saveAll;$('#mcpTest').onclick=testMcp;
 $$('#cfgModal .tab').forEach(el=>el.onclick=()=>switchTab(el.dataset.tab));
 $('#cfgModal').onclick=e=>{if(e.target.id==='cfgModal')closeCfg();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cfgModal').style.display==='flex')closeCfg();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#cfgModal').style.display==='flex')closeCfg();$('#logDrawer').classList.remove('open');}});
 $('#t_transport').onchange=syncTransportUI;
 $('#p_preset').onchange=e=>{const v=PRESETVALS[e.target.value];if(v)fillMcpForm(v);};
 ['m_base','m_key','m_model','m_provider'].forEach(id=>$('#'+id).addEventListener('change',saveModel));

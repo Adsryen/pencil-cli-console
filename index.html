@@ -9,14 +9,13 @@
   <div class="uri">
     <select id="uri" title="当前打开的 .pen 文档（来自 /api/documents）"></select>
     <input id="uriManual" placeholder=".pen 文档 URI（file:///…）— 留空 = 活动文档" style="display:none">
-    <button class="ghost mini" id="uriToggle" title="在文档下拉与手动输入之间切换">手动…</button>
+    <button class="ghost mini" id="uriToggle" title="在文档下拉与手动输入之间切换">列表</button>
     <button class="ghost mini" id="docsRefresh" title="重新拉取 /api/documents">⟳ 文档</button>
   </div>
   <button class="ghost mini" id="refresh">刷新容器</button>
   <button class="ghost mini" id="attachSel" title="把 pen.dev 当前选中的图层/组件挂为上下文">🎯 附加选中</button>
-  <button class="ghost mini" id="monitor" title="默认在 spawn_agents 后自动监控；点此手动立即开始监控画布活动">👁 监控画布</button>
-  <span id="monitorStat" class="hint"></span>
   <button class="sec" id="cfgBtn">⚙ 设置</button>
+  <button class="loglink" id="logToggle" title="打开运行日志">运行日志 ↗</button>
 </header>
 <main>
   <aside>
@@ -51,6 +50,8 @@
         <label class="parctl" title="本会话使用的模型（从可选模型库切换，热应用）">模型
           <select id="modelSel"></select>
         </label>
+        <button class="ghost mini" id="monitor" title="默认在并行/扇出后自动监控；点此手动开始监控画布活动">👁 监控</button>
+        <span class="monstat" id="monitorStat"></span>
         <div style="flex:1"></div>
         <button id="stop" class="ghost" style="display:none">⏹ 停止</button>
         <button id="send">发送 ➤</button>
@@ -70,7 +71,6 @@
       <div class="rp-scroll" id="compList"></div>
       <div class="rp-foot">组件库 · 点击 ＋ 添加到对话上下文</div>
     </div>
-    <details class="rp-log"><summary>运行日志</summary><div id="log"></div></details>
   </section>
 </main>
 
@@ -116,6 +116,12 @@
 
   <div class="row" style="margin-top:16px"><button class="sec" id="cfgClose">关闭</button><div style="flex:1"></div><button id="cfgSave">保存</button></div>
 </div></div>
+
+<!-- 运行日志抽屉（header「运行日志 ↗」打开） -->
+<div class="logdrawer" id="logDrawer">
+  <div class="ld-hd"><b>运行日志</b><div style="display:flex;gap:6px"><button class="ghost mini" id="logClear">清空</button><button class="ghost mini" id="logClose">✕</button></div></div>
+  <div id="log" class="ld-body"></div>
+</div>
 
 <script src="js/util.js"></script>
 <script src="js/state.js"></script>
