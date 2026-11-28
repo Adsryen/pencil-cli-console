@@ -12,7 +12,7 @@ async function sendChat(){
   setUsage(live.usage,0);$('#send').disabled=true;$('#stop').style.display='';ATTACHED=[];renderCtx();
   scrollThread(true);
   CTRL=new AbortController();
-  const body={uri:uri(),sessionId:CURRENT,userText:text,model:c.model,apiKey:c.key,baseUrl:c.base,providerType:c.provider,context:ctx};
+  const body={uri:uri(),sessionId:CURRENT,userText:text,model:c.model,apiKey:c.key,baseUrl:c.base,providerType:c.provider,context:ctx,parallelAgents:getPar()};
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:CTRL.signal});
     if(!r.ok||!r.body){let e={error:'HTTP '+r.status};try{e=await r.json();}catch{}live.error=e.error||('HTTP '+r.status);}

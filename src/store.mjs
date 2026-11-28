@@ -16,7 +16,7 @@ export function listSessions() {
   for (const f of files) {
     try {
       const s = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
-      out.push({ id: s.id, title: s.title, createdAt: s.createdAt, updatedAt: s.updatedAt, model: s.model, uri: s.uri, messageCount: (s.messages || []).length });
+      out.push({ id: s.id, title: s.title, createdAt: s.createdAt, updatedAt: s.updatedAt, model: s.model, uri: s.uri, parallelAgents: s.parallelAgents || 1, messageCount: (s.messages || []).length });
     } catch { /* 跳过损坏文件 */ }
   }
   out.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -27,9 +27,9 @@ export function getSession(id) {
   try { return JSON.parse(fs.readFileSync(file(id), 'utf8')); } catch { return null; }
 }
 
-export function createSession({ title = '新会话', model = '', uri = '' } = {}) {
+export function createSession({ title = '新会话', model = '', uri = '', parallelAgents = 1 } = {}) {
   const now = Date.now();
-  const s = { id: crypto.randomUUID(), title, createdAt: now, updatedAt: now, model, uri, messages: [] };
+  const s = { id: crypto.randomUUID(), title, createdAt: now, updatedAt: now, model, uri, parallelAgents: Math.max(1, Math.min(6, parseInt(parallelAgents, 10) || 1)), messages: [] };
   saveSession(s);
   return s;
 }

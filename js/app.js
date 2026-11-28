@@ -13,6 +13,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cfgModal').styl
 $('#t_transport').onchange=syncTransportUI;
 $('#p_preset').onchange=e=>{const v=PRESETVALS[e.target.value];if(v)fillMcpForm(v);};
 ['m_base','m_key','m_model','m_provider'].forEach(id=>$('#'+id).addEventListener('change',saveModel));
+// 会话级并行数：改后下一条消息热应用（有会话则 PATCH 持久化到该会话）
+$('#parN').onchange=async()=>{const n=getPar();if(CURRENT){try{await api('/api/sessions/'+CURRENT,{parallelAgents:n},'PATCH');log('本会话并行数 → '+n+'（下一条消息热应用）');}catch(e){log('保存并行数失败: '+e.message);}}else{log('并行数 → '+n+'（新会话首条消息生效）');}};
+// 全局默认并行数
+$('#g_par').onchange=saveAgentDefault;
 
 /* 初始化（唯一一处） */
 loadConfig();loadSessions();loadDocuments();refresh();newSession();

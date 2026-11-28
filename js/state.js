@@ -6,3 +6,4 @@ let CTRL=null;           // 对话 SSE 的 AbortController
 let PRESETVALS={};       // MCP 预设值映射（id -> 表单值），来自 /api/config
 let DOCS=[];             // 当前打开的 .pen 文档列表，来自 /api/documents
 let DOCS_MANUAL=false;   // true = 手动输入 URI 模式；false = 文档下拉模式
+let G_PAR=1;             // 全局默认并行 agent 数（来自 /api/config agent.parallelAgents）

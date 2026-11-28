@@ -20,13 +20,15 @@ const MAX_BODY = 4 * 1024 * 1024;
 // 若想避免 key 落盘，可把 model.key 留空、仅靠浏览器 localStorage 提供。
 const CFG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.data', 'config.json');
 let _modelConfig = {};
+let _agentConfig = { parallelAgents: 1 };
 function loadConfig() {
-  try { const doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); if (doc.mcp) setMcpConfig(doc.mcp); _modelConfig = doc.model || {}; } catch { /* 用默认 */ }
+  try { const doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); if (doc.mcp) setMcpConfig(doc.mcp); _modelConfig = doc.model || {}; if (doc.agent) _agentConfig = { ..._agentConfig, ...doc.agent }; } catch { /* 用默认 */ }
 }
 function saveConfig(patch) {
   let doc = {}; try { doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); } catch {}
   if (patch.mcp !== undefined) doc.mcp = patch.mcp;
   if (patch.model !== undefined) doc.model = patch.model;
+  if (patch.agent !== undefined) doc.agent = patch.agent;
   fs.mkdirSync(path.dirname(CFG_FILE), { recursive: true });
   fs.writeFileSync(CFG_FILE, JSON.stringify(doc, null, 2));
   return doc;
@@ -174,6 +176,9 @@ async function handleChat(req, res) {
   let sess = b.sessionId ? getSession(b.sessionId) : null;
   if (!sess) sess = createSession({ title: (b.title || String(b.userText).slice(0, 40)), model, uri: String(b.uri || '') });
   if (!sess.uri && b.uri) sess.uri = String(b.uri);
+  // 并行 agent 数：请求值 > 会话已存值 > 全局默认；存回会话，下一条消息热应用
+  const par = Math.max(1, Math.min(6, parseInt(b.parallelAgents ?? sess.parallelAgents ?? _agentConfig.parallelAgents, 10) || 1));
+  sess.parallelAgents = par;
 
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
   const send = (e) => { if (!res.writableEnded && !res.destroyed) { try { res.write('data: ' + JSON.stringify(e) + '\n\n'); } catch {} } };
@@ -191,7 +196,7 @@ async function handleChat(req, res) {
   try {
     const { message } = await runAgent({
       uri: sess.uri, history: textHistory({ messages: sess.messages.slice(0, -1) }), userText: String(b.userText),
-      model, apiKey, baseUrl, providerType, context,
+      model, apiKey, baseUrl, providerType, context, parallelAgents: par,
       onEvent: send, signal: ac.signal,
     });
     sess.messages.push(message);
@@ -233,23 +238,24 @@ const server = http.createServer(async (req, res) => {
         const id = seg[2];
         if (req.method === 'GET') { const s = getSession(id); return s ? json(res, 200, s) : json(res, 404, { error: 'not found' }); }
         if (req.method === 'DELETE') { return json(res, 200, { ok: deleteSession(id) }); }
-        if (req.method === 'PATCH') { const b = await readBody(req); const s = getSession(id); if (!s) return json(res, 404, { error: 'not found' }); if (b.title) s.title = b.title; if (b.uri) s.uri = b.uri; return json(res, 200, saveSession(s)); }
+        if (req.method === 'PATCH') { const b = await readBody(req); const s = getSession(id); if (!s) return json(res, 404, { error: 'not found' }); if (b.title) s.title = b.title; if (b.uri) s.uri = b.uri; if (b.parallelAgents !== undefined) s.parallelAgents = Math.max(1, Math.min(6, parseInt(b.parallelAgents, 10) || 1)); return json(res, 200, saveSession(s)); }
       }
     }
 
-    // 配置：MCP 服务器 + 模型供应商（服务端持久化到 .data/config.json）
+    // 配置：MCP 服务器 + 模型供应商 + agent 默认（服务端持久化到 .data/config.json）
     if (req.method === 'GET' && pathname === '/api/config') {
       const presetValues = {};
       for (const p of MCP_PRESETS) { try { presetValues[p.id] = p.make(); } catch {} }
-      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig, presets: MCP_PRESETS.map((p) => ({ id: p.id, label: p.label })), presetValues, providers: providerList() });
+      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig, agent: _agentConfig, presets: MCP_PRESETS.map((p) => ({ id: p.id, label: p.label })), presetValues, providers: providerList() });
     }
     if (req.method === 'POST' && pathname === '/api/config') {
       const b = await readBody(req);
       if (!b || typeof b !== 'object') return json(res, 400, { error: 'config required' });
       if (b.mcp) setMcpConfig(b.mcp);
       if (b.model) _modelConfig = b.model;
-      saveConfig({ mcp: b.mcp ? getMcpConfig() : undefined, model: b.model ? _modelConfig : undefined });
-      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig });
+      if (b.agent) _agentConfig = { ..._agentConfig, ...b.agent };
+      saveConfig({ mcp: b.mcp ? getMcpConfig() : undefined, model: b.model ? _modelConfig : undefined, agent: b.agent ? _agentConfig : undefined });
+      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig, agent: _agentConfig });
     }
 
     // 「指定组件」数据源：当前选中节点 + 可复用组件

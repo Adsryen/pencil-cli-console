@@ -751,6 +751,42 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "mSvRv",
+      "x": 1540,
+      "y": 0,
+      "name": "设置功能 · 源码状态全集",
+      "clip": true,
+      "width": 1600,
+      "height": 1500,
+      "fill": "#0f1115",
+      "layout": "vertical"
+    },
+    {
+      "type": "frame",
+      "id": "WX4Ey",
+      "x": 3240,
+      "y": 0,
+      "name": "对话执行 · 功能状态全集",
+      "clip": true,
+      "width": 1600,
+      "height": 1500,
+      "fill": "#0f1115",
+      "layout": "vertical"
+    },
+    {
+      "type": "frame",
+      "id": "tHYsS",
+      "x": 4940,
+      "y": 0,
+      "name": "文档与会话 · 交互细节",
+      "clip": true,
+      "width": 1440,
+      "height": 1120,
+      "fill": "#0f1115",
+      "layout": "vertical"
     }
   ],
   "fileToken": "0f2e4d2e-5f2a-4e90-aa43-d28a822205de"

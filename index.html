@@ -37,6 +37,9 @@
       <textarea id="input" placeholder="让 agent 画 / 改点什么…（Ctrl+Enter 发送；🎯 可附加 pen.dev 选中的组件作为上下文）"></textarea>
       <div class="bar">
         <span class="modelbadge"><span class="d"></span><span id="mb_model">未配置</span></span>
+        <label class="parctl" title="本会话并行 agent 数（改后下一条消息即热应用）">并行
+          <select id="parN"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        </label>
         <div style="flex:1"></div>
         <button id="stop" class="ghost" style="display:none">⏹ 停止</button>
         <button id="send">发送 ➤</button>
@@ -59,6 +62,7 @@
     <div class="field"><label>Base URL</label><input id="m_base" placeholder="https://你的中转站/v1"></div>
     <div class="row"><div class="field" style="flex:1"><label>API Key</label><input id="m_key" type="password" placeholder="sk-..."></div>
     <div class="field" style="flex:1"><label>模型名</label><input id="m_model" placeholder="claude-... / gpt-4o / deepseek-chat"></div></div>
+    <div class="field" style="max-width:240px"><label>会话默认并行 Agent 数</label><select id="g_par"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><div class="hint">新会话的初始并行数；可在对话栏的「并行」下拉按会话热改。</div></div>
     <div class="hint">填写后自动保存到本机 .data/config.json（已 gitignore）；含 Key 明文存于该本地文件，服务仅监听 127.0.0.1。不想落盘 Key 可留空、仅靠浏览器 localStorage。</div>
   </div>
 

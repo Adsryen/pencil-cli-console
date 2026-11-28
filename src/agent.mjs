@@ -190,19 +190,23 @@ export async function runTool(tc, uri) {
   }
 }
 
-// opts: { uri, history, userText, model, apiKey, baseUrl, providerType, context, onEvent, signal, maxSteps }
+// opts: { uri, history, userText, model, apiKey, baseUrl, providerType, context, parallelAgents, onEvent, signal, maxSteps }
 export async function runAgent(opts) {
-  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], onEvent = () => {}, signal, maxSteps = 28 } = opts;
+  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], parallelAgents = 1, onEvent = () => {}, signal, maxSteps = 28 } = opts;
   const [skill, tools] = await Promise.all([loadSkill(), getToolDefinitions()]);
   const ctxList = (context || []).filter((c) => c && c.id);
   const ctxPre = ctxList.length
     ? `【用户指定组件/图层作为本次上下文，请先用 Get(id,{depth:2}) 读取其结构，再仅针对这些节点操作，不要改动无关内容】\n` +
       ctxList.map((c) => `- ${c.name || '(未命名)'}  id: ${c.id}` + (c.type && c.type !== 'frame' ? `  (${c.type})` : '')).join('\n') + `\n\n`
     : '';
+  const par = Math.max(1, Math.min(6, parseInt(parallelAgents, 10) || 1));
+  const parPre = par > 1
+    ? `【并行模式：本次请扇出 ${par} 个并行 agent。请立即调用 spawn_agents，config 数组给 ${par} 项；任务可拆就 divide-and-conquer，给每项不同 containerNodes 并写清各自子任务；若为方案对比则 separate versions 各出一版。不要只跑单路。】\n\n`
+    : '';
   const msgs = [
     { role: 'system', content: SYSTEM + '\n\n===== pen.dev 技能文档 =====\n' + skill },
     ...history.filter((m) => m.role === 'user' || m.role === 'assistant').map((m) => ({ role: m.role, content: String(m.content || '') })),
-    { role: 'user', content: ctxPre + userText },
+    { role: 'user', content: parPre + ctxPre + userText },
   ];
 
   const started = Date.now();
