@@ -18,7 +18,7 @@ const MAX_BODY = 4 * 1024 * 1024;
 // 统一配置持久化：MCP 服务器 + 模型供应商，存 .data/config.json（已 gitignore，仅本机）。
 // 注意：该文件会包含模型 API Key（明文本地文件，127.0.0.1 单用户工具）；换机/换浏览器也不丢。
 // 若想避免 key 落盘，可把 model.key 留空、仅靠浏览器 localStorage 提供。
-const CFG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.data', 'config.json');
+const CFG_FILE = path.join(process.env.PEN_DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.data'), 'config.json');
 let _modelConfig = {};
 let _agentConfig = { parallelAgents: 1, systemPrompt: '' };
 function loadConfig() {

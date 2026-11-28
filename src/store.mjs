@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.data', 'sessions');
+const DIR = path.join(process.env.PEN_DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.data'), 'sessions');
 fs.mkdirSync(DIR, { recursive: true });
 
 const file = (id) => path.join(DIR, id + '.json');
