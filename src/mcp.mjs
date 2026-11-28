@@ -95,8 +95,14 @@ async function callHttp(name, args) {
   return r.json;
 }
 
+// 全局串行锁：pen.dev 单实例的命名管道在并发工具调用下会丢结果/串味（实测 6 路并发有 2 路返回空）。
+// 因此所有 callTool 串行执行；模型推理仍可跨 lane 并行，只是落到画布的 MCP 调用排队。
+let _lock = Promise.resolve();
 export function callTool(name, args, timeoutMs = 280000) {
-  return cfg.transport === 'http' ? callHttp(name, args) : callStdio(name, args, timeoutMs);
+  const run = () => (cfg.transport === 'http' ? callHttp(name, args) : callStdio(name, args, timeoutMs));
+  const result = _lock.then(run, run);
+  _lock = result.then(() => {}, () => {}); // 无论成败都续链，避免死锁
+  return result;
 }
 
 // 返回 MCP 服务器暴露的工具数组 [{name, description, inputSchema}]
