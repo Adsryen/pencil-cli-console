@@ -2,6 +2,8 @@
 function cfg(){return{provider:$('#m_provider').value||'openai',base:$('#m_base').value.trim(),key:$('#m_key').value.trim(),model:$('#m_model').value.trim()};}
 async function sendChat(){
   const text=$('#input').value.trim();if(!text)return;
+  const cm=text.match(/^(\/\w+)(?:\s+([\s\S]*))?$/);
+  if(cm&&SLASH_COMMANDS.find(x=>x.cmd===cm[1])){$('#input').value='';closeSlash();await runSlashCommand(cm[1],cm[2]||'');return;}
   const c=cfg();const model=getSelModel()||c.model;
   if(!c.base||!c.key||!model){openCfg('model');log('请先在「设置 · 模型供应商」填写 Base URL / API Key / 模型');return;}
   $('#input').value='';saveModel();clearLanes();
@@ -13,7 +15,7 @@ async function sendChat(){
   setUsage(live.usage,0);$('#send').disabled=true;$('#stop').style.display='';ATTACHED=[];renderCtx();
   scrollThread(true);
   CTRL=new AbortController();
-  const body={uri:uri(),sessionId:CURRENT,userText:text,model,apiKey:c.key,baseUrl:c.base,providerType:c.provider,context:ctx,parallelAgents:getPar()};
+  const body={uri:uri(),sessionId:CURRENT,userText:text,model,apiKey:c.key,baseUrl:c.base,providerType:c.provider,context:ctx,parallelAgents:getPar(),goal:GOAL,planMode:PLANMODE};
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:CTRL.signal});
     if(!r.ok||!r.body){let e={error:'HTTP '+r.status};try{e=await r.json();}catch{}live.error=e.error||('HTTP '+r.status);}

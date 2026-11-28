@@ -253,26 +253,30 @@ async function runParallel(tasks, ctx) {
   return { content: `并行 ${results.length} 路完成，全部成功=${allDone}：\n${summary}`, lanes: results };
 }
 
-// opts: { uri, history, userText, model, apiKey, baseUrl, providerType, context, parallelAgents, systemPrompt, onEvent, onCheckpoint, signal, maxSteps }
+// opts: { uri, history, userText, model, apiKey, baseUrl, providerType, context, parallelAgents, systemPrompt, goal, planMode, onEvent, onCheckpoint, signal, maxSteps }
 export async function runAgent(opts) {
-  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], parallelAgents = 1, systemPrompt = '', onEvent = () => {}, onCheckpoint = () => {}, signal, maxSteps = 28, depth = 0, excludeTools = [] } = opts;
+  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], parallelAgents = 1, systemPrompt = '', goal = '', planMode = false, onEvent = () => {}, onCheckpoint = () => {}, signal, maxSteps = 28, depth = 0, excludeTools = [] } = opts;
   const [skill, allTools] = await Promise.all([loadSkill(), getToolDefinitions()]);
   // 子循环（depth>=1）或显式排除时，移除 run_parallel 防无限递归
-  const tools = (depth >= 1 || excludeTools.length) ? allTools.filter((t) => !excludeTools.includes(t.function.name) && !(depth >= 1 && t.function.name === 'run_parallel')) : allTools;
+  let tools = (depth >= 1 || excludeTools.length) ? allTools.filter((t) => !excludeTools.includes(t.function.name) && !(depth >= 1 && t.function.name === 'run_parallel')) : allTools;
+  // 计划模式：只读，禁用一切修改画布/文件/命令的工具，强制"先出计划、待确认"
+  if (planMode) { const deny = new Set(['execute', 'spawn_agents', 'run_parallel', 'write_file', 'delete_file', 'run_shell', 'save', 'open_canvas', 'start_task']); tools = tools.filter((t) => !deny.has(t.function.name)); }
   const ctxList = (context || []).filter((c) => c && c.id);
   const ctxPre = ctxList.length
     ? `【用户指定组件/图层作为本次上下文，请先用 Get(id,{depth:2}) 读取其结构，再仅针对这些节点操作，不要改动无关内容】\n` +
       ctxList.map((c) => `- ${c.name || '(未命名)'}  id: ${c.id}` + (c.type && c.type !== 'frame' ? `  (${c.type})` : '')).join('\n') + `\n\n`
     : '';
   const par = Math.max(1, Math.min(6, parseInt(parallelAgents, 10) || 1));
-  const parPre = par > 1
-    ? `【并行模式：本次请扇出 ${par} 个并行 agent。请立即调用 spawn_agents，config 数组给 ${par} 项；任务可拆就 divide-and-conquer，给每项不同 containerNodes 并写清各自子任务；若为方案对比则 separate versions 各出一版。不要只跑单路。】\n\n`
+  const parPre = (!planMode && par > 1)
+    ? `【并行模式：本次请扇出 ${par} 个并行 agent。优先调用 run_parallel（tasks 数组，每项 label/prompt/containerNodes，各路独立 execute 干活、状态权威回流）；也可用 spawn_agents。给每路不同 containerNodes。】\n\n`
     : '';
+  const goalPre = goal ? `【本会话目标】${goal}\n` : '';
+  const planPre = planMode ? `【计划模式·只读】本轮只输出详细执行计划（目标拆解、步骤、涉及的容器/节点、每步做什么、并行如何拆分、验收标准），禁止调用任何修改画布/文件的工具（这些工具已被禁用）；输出计划后停下等用户确认，不要执行。\n\n` : '';
   const extraSys = systemPrompt ? '\n\n===== 用户自定义内置提示词（优先遵循）=====\n' + systemPrompt : '';
   const msgs = [
     { role: 'system', content: SYSTEM + extraSys + '\n\n===== pen.dev 技能文档 =====\n' + skill },
     ...history.filter((m) => m.role === 'user' || m.role === 'assistant').map((m) => ({ role: m.role, content: String(m.content || '') })),
-    { role: 'user', content: parPre + ctxPre + userText },
+    { role: 'user', content: planPre + goalPre + parPre + ctxPre + userText },
   ];
 
   const started = Date.now();

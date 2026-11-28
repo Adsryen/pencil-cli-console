@@ -37,9 +37,12 @@
     <div class="thread" id="thread"></div>
     <div class="composer">
       <div class="ctxbar" id="ctxbar"></div>
-      <textarea id="input" placeholder="让 agent 画 / 改点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+      <div class="slashMenu" id="slashMenu" style="display:none"></div>
+      <textarea id="input" placeholder="让 agent 画 / 改点什么…（Enter 发送，Shift+Enter 换行，/ 唤出命令）"></textarea>
       <div class="bar">
         <span class="modelbadge"><span class="d"></span><span id="mb_model">未配置</span></span>
+        <span class="mbadge plan" id="planBadge" style="display:none" title="计划模式开启中">🧭 计划</span>
+        <span class="mbadge goal" id="goalBadge" style="display:none"></span>
         <label class="parctl" title="本会话并行 agent 数（改后下一条消息即热应用）">并行
           <select id="parN"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
         </label>
@@ -110,5 +113,6 @@
 <script src="js/chat.js"></script>
 <script src="js/documents.js"></script>
 <script src="js/config.js"></script>
+<script src="js/slash.js"></script>
 <script src="js/app.js"></script>
 </body></html>

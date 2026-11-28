@@ -1,6 +1,15 @@
 /* app.js — 事件绑定 + 启动初始化（初始化调用全站唯一入口，勿在其他文件顶层调用） */
 $('#send').onclick=sendChat;$('#stop').onclick=()=>{if(CTRL)CTRL.abort();};
-$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}});
+$('#input').addEventListener('input',renderSlash);
+$('#input').addEventListener('keydown',e=>{
+  if(_slashOpen){
+    if(e.key==='ArrowDown'){e.preventDefault();_slashIdx=Math.min(_slashIdx+1,_slashItems.length-1);renderSlash();return;}
+    if(e.key==='ArrowUp'){e.preventDefault();_slashIdx=Math.max(_slashIdx-1,0);renderSlash();return;}
+    if(e.key==='Tab'||(e.key==='Enter'&&!e.shiftKey)){e.preventDefault();acceptSlash(_slashIdx);return;}
+    if(e.key==='Escape'){closeSlash();return;}
+  }
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}
+});
 $('#newSess').onclick=newSession;$('#refresh').onclick=refresh;
 $('#docsRefresh').onclick=loadDocuments;$('#uriToggle').onclick=toggleDocMode;
 $('#uri').onchange=refresh;

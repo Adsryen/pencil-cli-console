@@ -27,9 +27,9 @@ export function getSession(id) {
   try { return JSON.parse(fs.readFileSync(file(id), 'utf8')); } catch { return null; }
 }
 
-export function createSession({ title = '新会话', model = '', uri = '', parallelAgents = 1 } = {}) {
+export function createSession({ title = '新会话', model = '', uri = '', parallelAgents = 1, goal = '', planMode = false } = {}) {
   const now = Date.now();
-  const s = { id: crypto.randomUUID(), title, createdAt: now, updatedAt: now, model, uri, parallelAgents: Math.max(1, Math.min(6, parseInt(parallelAgents, 10) || 1)), messages: [] };
+  const s = { id: crypto.randomUUID(), title, createdAt: now, updatedAt: now, model, uri, parallelAgents: Math.max(1, Math.min(6, parseInt(parallelAgents, 10) || 1)), goal: String(goal || ''), planMode: !!planMode, messages: [] };
   saveSession(s);
   return s;
 }

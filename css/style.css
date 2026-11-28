@@ -49,6 +49,16 @@ aside{border-right:1px solid var(--line);background:var(--panel2);display:flex;f
 .modelbadge .d{width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .parctl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:3px 8px 3px 12px}
 .parctl select{width:auto;padding:2px 6px;font-size:12px;background:transparent;border:0;color:var(--txt);cursor:pointer}
+.mbadge{font-size:12px;border-radius:20px;padding:3px 10px;border:1px solid var(--line);background:var(--chip)}
+.mbadge.plan{color:var(--warn);border-color:rgba(230,165,58,.4);background:rgba(230,165,58,.12)}
+.mbadge.goal{color:var(--acc);border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.12);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slashMenu{position:absolute;left:14px;right:14px;bottom:calc(100% - 2px);z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden;max-height:240px}
+.slashMenu .sitem{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;font-size:13px}
+.slashMenu .sitem b{color:var(--acc);min-width:82px;font-family:ui-monospace,Consolas,monospace}
+.slashMenu .sitem span{color:var(--sub)}
+.slashMenu .sitem.on,.slashMenu .sitem:hover{background:#1d2330}
+.composer{position:relative}
+.noteMsg{align-self:center;background:#12161b;border:1px dashed var(--line);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--sub);white-space:pre-wrap;max-width:90%}
 .msg{max-width:90%;display:flex;flex-direction:column;gap:6px}
 .msg.user{align-self:flex-end;align-items:flex-end}
 .msg.user .chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}

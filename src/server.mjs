@@ -181,6 +181,10 @@ async function handleChat(req, res) {
   // 并行 agent 数：请求值 > 会话已存值 > 全局默认；存回会话，下一条消息热应用
   const par = Math.max(1, Math.min(6, parseInt(b.parallelAgents ?? sess.parallelAgents ?? _agentConfig.parallelAgents, 10) || 1));
   sess.parallelAgents = par;
+  // 目标 / 计划模式：请求值 > 会话已存值
+  const goal = (b.goal != null ? String(b.goal) : (sess.goal || ''));
+  const planMode = (b.planMode != null ? !!b.planMode : !!sess.planMode);
+  sess.goal = goal; sess.planMode = planMode;
 
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
   const send = (e) => { if (!res.writableEnded && !res.destroyed) { try { res.write('data: ' + JSON.stringify(e) + '\n\n'); } catch {} } };
@@ -211,7 +215,7 @@ async function handleChat(req, res) {
   try {
     const { message } = await runAgent({
       uri: sess.uri, history: textHistory({ messages: sess.messages.slice(0, -1) }), userText: String(b.userText),
-      model, apiKey, baseUrl, providerType, context, parallelAgents: par, systemPrompt: sysPrompt,
+      model, apiKey, baseUrl, providerType, context, parallelAgents: par, systemPrompt: sysPrompt, goal, planMode,
       onEvent: send, onCheckpoint, signal: ac.signal,
     });
     if (liveIdx >= 0) sess.messages[liveIdx] = message; else sess.messages.push(message);
@@ -255,7 +259,7 @@ const server = http.createServer(async (req, res) => {
         const id = seg[2];
         if (req.method === 'GET') { const s = getSession(id); return s ? json(res, 200, s) : json(res, 404, { error: 'not found' }); }
         if (req.method === 'DELETE') { return json(res, 200, { ok: deleteSession(id) }); }
-        if (req.method === 'PATCH') { const b = await readBody(req); const s = getSession(id); if (!s) return json(res, 404, { error: 'not found' }); if (b.title) s.title = b.title; if (b.uri) s.uri = b.uri; if (b.model) s.model = String(b.model); if (b.parallelAgents !== undefined) s.parallelAgents = Math.max(1, Math.min(6, parseInt(b.parallelAgents, 10) || 1)); return json(res, 200, saveSession(s)); }
+        if (req.method === 'PATCH') { const b = await readBody(req); const s = getSession(id); if (!s) return json(res, 404, { error: 'not found' }); if (b.title) s.title = b.title; if (b.uri) s.uri = b.uri; if (b.model) s.model = String(b.model); if (b.goal !== undefined) s.goal = String(b.goal); if (b.planMode !== undefined) s.planMode = !!b.planMode; if (b.parallelAgents !== undefined) s.parallelAgents = Math.max(1, Math.min(6, parseInt(b.parallelAgents, 10) || 1)); return json(res, 200, saveSession(s)); }
       }
     }
 
