@@ -25,10 +25,10 @@ async function sendChat(){
         else if(e.type==='thinking'){live.thinking=true;}
         else if(e.type==='usage'){live.usage=e.usage||live.usage;if(e.elapsedMs!=null)live.elapsedMs=e.elapsedMs;setUsage(live.usage,live.elapsedMs);}
         else if(e.type==='assistant'){live.thinking=false;live.blocks.push({type:'text',text:e.text||''});}
-        else if(e.type==='tool'){live.thinking=false;let g=live.blocks[live.blocks.length-1];if(!g||g.type!=='tools'){g={type:'tools',calls:[]};live.blocks.push(g);}g.calls.push({name:e.name,args:e.args,pending:true,ok:true});}
+        else if(e.type==='tool'){live.thinking=false;if(e.name==='spawn_agents')live._spawned=true;let g=live.blocks[live.blocks.length-1];if(!g||g.type!=='tools'){g={type:'tools',calls:[]};live.blocks.push(g);}g.calls.push({name:e.name,args:e.args,pending:true,ok:true});}
         else if(e.type==='tool_result'){const g=[...live.blocks].reverse().find(b=>b.type==='tools');const c2=g&&[...g.calls].reverse().find(x=>x.pending);if(c2){c2.pending=false;c2.ok=e.ok!==false;c2.preview=e.preview;c2.result=e.detail||e.preview;}}
         else if(e.type==='error'){live.thinking=false;live.error=e.message||'未知错误';}
-        else if(e.type==='done'){live.thinking=false;if(e.message){live.blocks=e.message.blocks||live.blocks;live.usage=e.message.usage||live.usage;live.elapsedMs=e.message.elapsedMs||live.elapsedMs;}setUsage(live.usage,live.elapsedMs);loadSessions();}
+        else if(e.type==='done'){live.thinking=false;if(e.message){live.blocks=e.message.blocks||live.blocks;live.usage=e.message.usage||live.usage;live.elapsedMs=e.message.elapsedMs||live.elapsedMs;}setUsage(live.usage,live.elapsedMs);loadSessions();if(live._spawned)startMonitor();}
         renderInto(node,live);scrollThread();
       };
       while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let m;while((m=buf.match(/\r?\n\r?\n/))){const ch=buf.slice(0,m.index);buf=buf.slice(m.index+m[0].length);const dl=ch.split(/\r?\n/).find(l=>l.startsWith('data:'));if(dl){try{handle(JSON.parse(dl.slice(5).trim()));}catch{}}}}

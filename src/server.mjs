@@ -286,6 +286,16 @@ const server = http.createServer(async (req, res) => {
       catch (e) { return json(res, 502, { error: String(e && e.message || e) }); }
     }
 
+    // 画布活动指纹（轻量，供前端自动轮询判断子 agent 是否还在改画布）
+    if (req.method === 'GET' && pathname === '/api/activity') {
+      const uri = url.searchParams.get('uri') || '';
+      try {
+        const o = await callTool('execute', { uri, input: 'Print(Get(document,(n)=>n.id).length)' });
+        const count = printOf(o).trim().split(/\r?\n/).pop().trim();
+        return json(res, 200, { count });
+      } catch (e) { return json(res, 500, { error: String(e && e.message || e) }); }
+    }
+
     // 监控画布活动：轮询节点数直到稳定，用于判断子 agent 是否结束（无状态 API 的推断）
     if (req.method === 'POST' && pathname === '/api/wait') {
       const b = await readBody(req);
