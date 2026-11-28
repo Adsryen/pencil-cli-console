@@ -123,3 +123,13 @@ label{display:block;color:var(--sub);font-size:12px;margin:8px 0 4px}
 .modelList .mrow:hover{background:#1a1e26}
 .modelList .mrow input{width:auto}
 .modelList small{display:block;padding:4px}
+/* 并行 lane 面板 */
+.lanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:12px 22px 0}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.lcard .lh{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.lcard .lh b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcard .lm{margin-top:4px;font-size:11px;color:var(--dim);font-family:ui-monospace,Consolas,monospace}
+.lst{font-size:10px;padding:1px 7px;border-radius:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:.4px}
+.lst.s-running{background:rgba(230,165,58,.15);color:var(--warn)}
+.lst.s-done{background:rgba(55,201,120,.15);color:var(--ok)}
+.lst.s-error{background:rgba(240,104,95,.15);color:var(--err)}

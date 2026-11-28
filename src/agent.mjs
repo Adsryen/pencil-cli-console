@@ -58,8 +58,8 @@ const SYSTEM = `你是 pen.dev 画布上的设计 agent，通过工具直接创�
 规则：
 - 画布：用 execute 写 JavaScript 片段（Insert/Update/Get/Replace/FindEmptySpace/Print/TakeScreenshot）；每加节点设 name、不要设 id；新根框用 placeholder:true，做完 Update 去掉；每完成一个区块就 screenshot 自查布局/溢出/对比度并直接修。
 - 遵循 pen.dev schema：不支持百分比/vh/calc；text 必须有 fill 才可见；layout 只在 frame 上。
-- 并行：需要多方案对比时用 spawn_agents 扇出多个内置 agent（不受套餐并发限制），各自给 containerNodes。
-- 等待子 agent：spawn_agents 只负责启动，pen.dev 不回报子 agent 状态。调用 spawn_agents 后必须调用 wait_canvas，并按其 status 判断：status=done（画布先变化后稳定）才算完成；status=idle（启动窗口内画布毫无变化）说明子 agent 没实际产出，绝不能当作完成——改为自己用 execute 直接完成该部分，或如实告诉用户"子 agent 未产出内容"；status=timeout 则说明仍在进行或已卡住。不要凭"已启动"就报完成，也不要等用户人工告知。
+- 并行（首选 run_parallel）：需要多路并行做真实工作时，用 run_parallel 给 tasks 数组（每项 label/prompt/containerNodes），控制台会并发跑 N 个独立 agent 循环、每路亲自 execute 干活，并回报每路真实的 done/error 与工具调用数——这是权威状态，不会"虚晃一枪报完成"。给每路不同 containerNodes 避免互相覆盖。
+- spawn_agents（备选/黑盒）：pen.dev 内置 agent 扇出，不回报状态。若用它，之后必须 wait_canvas 并按 status 判断：done 才算完成；idle（画布毫无变化）说明没产出，绝不能当完成，改为自己用 execute 完成或如实告知用户；timeout 表示仍在跑或卡住。不要凭"已启动"就报完成。
 - 本地文件：用户给出本地路径或要求"照现有代码复现 UI"时，先用 list_dir / find_files / read_file 去看项目源码，不要说读不了；需要产出/修改文件时用 write_file，删除用 delete_file（仅限允许的根目录内，禁删目录）。
 - 命令：run_shell 只按 argv 执行单个白名单命令（不经 shell，没有管道/重定向/PowerShell；解释器与破坏性命令被禁止）。要跑测试/构建优先用 read_file/write_file 与 pen.dev 工具，不要试图用 shell 拼复杂语句。
 - 其它 pen.dev 能力（get_style 取风格、save 保存、open_canvas 打开文档、start_task 起任务、browser 浏览器）都可直接调用。`;
@@ -73,6 +73,7 @@ const LOCAL_TOOLS = [
   { type: 'function', function: { name: 'write_file', description: '写入/覆盖本机文本文件（UTF-8）。仅限允许的根目录内；append=true 追加。用于生成代码或修改文件。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' }, content: { type: 'string', description: '要写入的内容' }, append: { type: 'boolean', description: '是否追加，默认覆盖' } }, required: ['path', 'content'] } } },
   { type: 'function', function: { name: 'delete_file', description: '删除本机单个文件（仅限允许根目录内，禁止删除目录）。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' } }, required: ['path'] } } },
   { type: 'function', function: { name: 'wait_canvas', description: '轮询当前画布指纹（节点数）直到一段时间不再变化，用于判断 spawn_agents 扇出的子 agent 是否已完成/空闲。pen.dev 无 agent 状态 API，这是基于画布活动的推断。', parameters: { type: 'object', properties: { stableMs: { type: 'number', description: '连续多少毫秒无变化判定完成，默认 6000' }, timeoutMs: { type: 'number', description: '最长等待毫秒，默认 180000' } } } } },
+  { type: 'function', function: { name: 'run_parallel', description: '【权威并行·推荐】由控制台自身并发运行 N 个独立设计 agent 循环，每路亲自调用 execute 真正在画布干活；控制台实时掌握每路的工具调用数与 done/error 状态。比 spawn_agents（pen.dev 黑盒内置 agent，会"虚晃一枪报完成"）可靠。给每路不同 containerNodes 避免互相覆盖。', parameters: { type: 'object', properties: { tasks: { type: 'array', items: { type: 'object', properties: { label: { type: 'string' }, prompt: { type: 'string', description: '该路要完成的具体子任务' }, containerNodes: { type: 'array', items: { type: 'string' }, description: '该路独占的容器节点 id' } }, required: ['prompt'] } } }, required: ['tasks'] } } },
 ];
 if (!SHELL_DISABLED) {
   LOCAL_TOOLS.push({ type: 'function', function: { name: 'run_shell', description: '以 argv 方式直接运行【单个白名单命令】（不经任何 shell：无管道/重定向/PowerShell/cmd，杜绝注入）。command=程序名，args=参数数组。仅白名单命令；解释器(node/python/powershell等)、破坏性(rm/del)、网络(curl)、构建(npm/make)命令被拒。', parameters: { type: 'object', properties: { command: { type: 'string', description: '可执行程序名，如 git / ls / node 的白名单项' }, args: { type: 'array', items: { type: 'string' }, description: '参数数组（不要用 shell 语法）' }, cwd: { type: 'string', description: '工作目录（可选，须在允许根内）' } }, required: ['command'] } } });
@@ -143,8 +144,10 @@ export async function waitCanvas(uri, { stableMs = 15000, timeoutMs = 120000, st
   return { status: 'timeout', count, sawChange, message: `超时 ${Math.round(timeoutMs / 1000)}s：${sawChange ? '画布仍在变化' : '画布始终无变化'}，节点数 ${count}` };
 }
 
-// 单个工具调用 -> 本地处理 或 MCP 转发（导出供测试）
-export async function runTool(tc, uri) {
+// 单个工具调用 -> 本地处理 或 MCP 转发（导出供测试）。ctx 可为字符串(=uri)或 {uri,model,apiKey,baseUrl,providerType,systemPrompt,onEvent,signal,depth}
+export async function runTool(tc, ctxOrUri) {
+  const ctx = (typeof ctxOrUri === 'string') ? { uri: ctxOrUri } : (ctxOrUri || {});
+  const uri = ctx.uri || '';
   const a = tc.args || {};
   switch (tc.name) {
     case 'screenshot': { const ids = (a.nodeIds || []).map((x) => JSON.stringify(x)).join(','); const o = await callTool('execute', { uri, input: `TakeScreenshot([${ids}])` }); return { content: textOf(o), imgs: imagesOf(o) }; }
@@ -211,14 +214,51 @@ export async function runTool(tc, uri) {
       return { content: (out || '(无输出)') + `\n[exit ${r.code}]`, error: r.code !== 0 && r.code !== -1 ? false : r.code === -1 };
     }
     case 'wait_canvas': { const r = await waitCanvas(uri, a); return { content: `[status=${r.status}] ${r.message}`, error: r.status === 'error' }; }
+    case 'run_parallel': {
+      const tasks = Array.isArray(a.tasks) ? a.tasks.filter((t) => t && t.prompt) : [];
+      if (!tasks.length) return { content: 'ERROR: tasks 为空', error: true };
+      if (tasks.length > 6) return { content: 'ERROR: 最多 6 路', error: true };
+      const r = await runParallel(tasks, ctx);
+      return { content: r.content, lanes: r.lanes };
+    }
     default: return forwardMcp(tc.name, a, uri);
   }
 }
 
+// 权威并行：并发运行 N 个 pcc 自有 agent 循环，每路真实调用 execute 干活，实时回流 lane 事件与状态
+async function runParallel(tasks, ctx) {
+  const depth = (ctx.depth || 0) + 1;
+  const lanes = tasks.map((t, i) => ({ lane: i, label: t.label || ('Lane ' + (i + 1)), status: 'running', toolCalls: 0, text: '' }));
+  ctx.onEvent({ type: 'lanes', lanes: lanes.map((l) => ({ lane: l.lane, label: l.label, status: l.status })) });
+  const results = await Promise.all(tasks.map(async (t, i) => {
+    const forward = (ev) => { if (ev.type === 'tool') lanes[i].toolCalls++; else if (ev.type === 'assistant') lanes[i].text = (lanes[i].text ? lanes[i].text + '\n' : '') + (ev.text || ''); ctx.onEvent({ lane: i, ...ev }); };
+    try {
+      await runAgent({
+        uri: ctx.uri, userText: String(t.prompt), history: [],
+        model: ctx.model, apiKey: ctx.apiKey, baseUrl: ctx.baseUrl, providerType: ctx.providerType, systemPrompt: ctx.systemPrompt,
+        context: (t.containerNodes || []).map((id) => ({ id, type: 'frame' })),
+        onEvent: forward, onCheckpoint: () => {}, signal: ctx.signal, depth,
+        excludeTools: ['run_parallel'], // 子路不再嵌套扇出
+      });
+      lanes[i].status = 'done';
+    } catch (e) {
+      lanes[i].status = 'error'; lanes[i].error = String(e && e.message || e);
+      ctx.onEvent({ lane: i, type: 'error', message: lanes[i].error });
+    }
+    ctx.onEvent({ type: 'lane_status', lane: i, status: lanes[i].status, toolCalls: lanes[i].toolCalls });
+    return lanes[i];
+  }));
+  const summary = results.map((l) => `Lane${l.lane}「${l.label}」: ${l.status}（${l.toolCalls} 次工具调用${l.error ? '，' + l.error : ''}）`).join('\n');
+  const allDone = results.every((l) => l.status === 'done');
+  return { content: `并行 ${results.length} 路完成，全部成功=${allDone}：\n${summary}`, lanes: results };
+}
+
 // opts: { uri, history, userText, model, apiKey, baseUrl, providerType, context, parallelAgents, systemPrompt, onEvent, onCheckpoint, signal, maxSteps }
 export async function runAgent(opts) {
-  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], parallelAgents = 1, systemPrompt = '', onEvent = () => {}, onCheckpoint = () => {}, signal, maxSteps = 28 } = opts;
-  const [skill, tools] = await Promise.all([loadSkill(), getToolDefinitions()]);
+  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], parallelAgents = 1, systemPrompt = '', onEvent = () => {}, onCheckpoint = () => {}, signal, maxSteps = 28, depth = 0, excludeTools = [] } = opts;
+  const [skill, allTools] = await Promise.all([loadSkill(), getToolDefinitions()]);
+  // 子循环（depth>=1）或显式排除时，移除 run_parallel 防无限递归
+  const tools = (depth >= 1 || excludeTools.length) ? allTools.filter((t) => !excludeTools.includes(t.function.name) && !(depth >= 1 && t.function.name === 'run_parallel')) : allTools;
   const ctxList = (context || []).filter((c) => c && c.id);
   const ctxPre = ctxList.length
     ? `【用户指定组件/图层作为本次上下文，请先用 Get(id,{depth:2}) 读取其结构，再仅针对这些节点操作，不要改动无关内容】\n` +
@@ -276,7 +316,7 @@ export async function runAgent(opts) {
       group.calls.push(call);
       onEvent({ type: 'tool', name: tc.name, args: tc.args });
       let res;
-      try { res = await runTool(tc, uri); } catch (e) { res = { content: 'TOOL ERROR: ' + (e.message || e), error: true }; }
+      try { res = await runTool(tc, { uri, model, apiKey, baseUrl, providerType, systemPrompt, onEvent, signal, depth }); } catch (e) { res = { content: 'TOOL ERROR: ' + (e.message || e), error: true }; }
       call.result = String(res.content).slice(0, 8000);
       call.preview = call.result.slice(0, 300);
       call.ok = !res.error;

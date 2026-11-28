@@ -4,7 +4,7 @@ async function sendChat(){
   const text=$('#input').value.trim();if(!text)return;
   const c=cfg();const model=getSelModel()||c.model;
   if(!c.base||!c.key||!model){openCfg('model');log('请先在「设置 · 模型供应商」填写 Base URL / API Key / 模型');return;}
-  $('#input').value='';saveModel();
+  $('#input').value='';saveModel();clearLanes();
   if($('#thread').querySelector('.empty'))$('#thread').innerHTML='';
   const ctx=[...ATTACHED];
   $('#thread').appendChild(renderUser({content:text,context:ctx}));
@@ -20,6 +20,9 @@ async function sendChat(){
     else{
       const rd=r.body.getReader();const dec=new TextDecoder();let buf='';
       const handle=(e)=>{
+        if(e.type==='lanes'){renderLanes(e.lanes||[]);return;}
+        if(e.type==='lane_status'){updateLane(e.lane,e.status,e.toolCalls);return;}
+        if(e.lane!=null){laneActivity(e);return;}
         if(e.type==='session'){CURRENT=e.sessionId;}
         else if(e.type==='meta'){live.model=e.model||live.model;}
         else if(e.type==='thinking'){live.thinking=true;}
@@ -38,3 +41,10 @@ async function sendChat(){
 }
 function renderInto(node,live){const olds=[...node.querySelectorAll('details')].map(d=>d.open);node.innerHTML='';const fresh=renderAssistant(live);while(fresh.firstChild)node.appendChild(fresh.firstChild);if(olds.length)[...node.querySelectorAll('details')].forEach((d,i)=>{if(i<olds.length)d.open=olds[i];});}
 function scrollThread(force){const th=$('#thread');if(force||th.scrollHeight-th.scrollTop-th.clientHeight<90)th.scrollTop=th.scrollHeight;}
+
+/* ---------- 并行 lane 面板（run_parallel 权威状态） ---------- */
+function renderLanes(lanes){const box=$('#lanes');if(!box)return;box.style.display='grid';
+  box.innerHTML=lanes.map(l=>`<div class="lcard" data-lane="${l.lane}"><div class="lh"><b>${esc(l.label)}</b><span class="lst s-${l.status}">${l.status}</span></div><div class="lm">🔧 <span class="tc">0</span></div></div>`).join('');}
+function updateLane(i,status,toolCalls){const d=document.querySelector('#lanes [data-lane="'+i+'"]');if(!d)return;const s=d.querySelector('.lst');s.textContent=status;s.className='lst s-'+status;if(toolCalls!=null)d.querySelector('.tc').textContent=toolCalls;}
+function laneActivity(e){const d=document.querySelector('#lanes [data-lane="'+e.lane+'"]');if(!d)return;if(e.type==='tool'){const tc=d.querySelector('.tc');tc.textContent=(parseInt(tc.textContent)||0)+1;const s=d.querySelector('.lst');if(s.textContent!=='done'&&s.textContent!=='error'){s.textContent='running';s.className='lst s-running';}}}
+function clearLanes(){const box=$('#lanes');if(box){box.style.display='none';box.innerHTML='';}}
