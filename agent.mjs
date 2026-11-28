@@ -2,6 +2,7 @@
 // api key 仅在内存中随请求发给中转站，绝不落盘/打印
 // 产出结构化 transcript（blocks + usage + 计时），供前端渲染会话记录 / 工具调用 / 用量统计
 import { callTool, textOf, imagesOf } from './mcp.mjs';
+import { callModel } from './providers.mjs';
 
 let _skillCache = null;
 // 拉取 pen.dev 技能文档（read_skill + execute.md），默认缓存，force 时重取
@@ -23,39 +24,7 @@ const SYSTEM = `你是 pen.dev 画布上的设计 agent，通过工具直接创�
 - 遵循 pen.dev schema：不支持百分比/vh/calc；text 必须有 fill 才可见；layout 只在 frame 上。`;
 
 // 兼容各种中转站 base：已含 /chat/completions 直接用；否则补版本段和路径
-function joinUrl(base, tail) {
-  let b = (base || '').replace(/\/+$/, '');
-  if (/\/chat\/completions$/.test(b)) return b;
-  if (!/\/v\d+$/.test(b) && !/\/v\d+\//.test(b) && !b.endsWith('/openai')) {
-    if (!/\/v\d/.test(b)) b += '/v1';
-  }
-  return b + tail;
-}
-
-async function callModel({ baseUrl, apiKey, model, messages, tools, signal }) {
-  const url = joinUrl(baseUrl, '/chat/completions');
-  const r = await fetch(url, {
-    method: 'POST', signal,
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
-    body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', temperature: 0.3, stream: false }),
-  });
-  if (!r.ok) throw new Error('模型 HTTP ' + r.status + ' ' + (await r.text()).slice(0, 400));
-  const j = await r.json();
-  const m = j.choices?.[0]?.message || {};
-  const toolCalls = (m.tool_calls || []).map((tc) => {
-    let args = {}; try { args = JSON.parse(tc.function.arguments || '{}'); } catch {}
-    return { id: tc.id, name: tc.function.name, args };
-  });
-  // 中转站返回的 token 用量（字段名各家略有差异，做兼容）
-  const u = j.usage || {};
-  const usage = {
-    input: u.prompt_tokens ?? u.input_tokens ?? 0,
-    output: u.completion_tokens ?? u.output_tokens ?? 0,
-    cacheRead: u.prompt_tokens_details?.cached_tokens ?? u.cache_read_input_tokens ?? 0,
-  };
-  usage.total = usage.input + usage.output;
-  return { text: m.content || '', toolCalls, usage };
-}
+// （URL 组装与请求格式已迁到 providers.mjs，这里不再重复实现）
 
 // 暴露给模型的画布工具集（映射到 pen.dev MCP）
 const TOOLS = [
@@ -79,12 +48,18 @@ async function runTool(tc, uri) {
 // opts: { uri, history, userText, model, apiKey, baseUrl, onEvent, signal, maxSteps }
 // 事件流：{type:'meta'|'thinking'|'assistant'|'tool'|'tool_result'|'usage'|'done'|'error'}
 export async function runAgent(opts) {
-  const { uri, history = [], userText, model, apiKey, baseUrl, onEvent = () => {}, signal, maxSteps = 28 } = opts;
+  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], onEvent = () => {}, signal, maxSteps = 28 } = opts;
   const skill = await loadSkill();
+  // 「指定组件」上下文：把用户挂上来的图层/组件 id+name 前置说明，agent 用 Get(id) 精确定位
+  const ctxList = (context || []).filter((c) => c && c.id);
+  const ctxPre = ctxList.length
+    ? `【用户指定组件/图层作为本次上下文，请先用 Get(id,{depth:2}) 读取其结构，再仅针对这些节点操作，不要改动无关内容】\n` +
+      ctxList.map((c) => `- ${c.name || '(未命名)'}  id: ${c.id}` + (c.type && c.type !== 'frame' ? `  (${c.type})` : '')).join('\n') + `\n\n`
+    : '';
   const msgs = [
     { role: 'system', content: SYSTEM + '\n\n===== pen.dev 技能文档 =====\n' + skill },
     ...history.filter((m) => m.role === 'user' || m.role === 'assistant').map((m) => ({ role: m.role, content: String(m.content || '') })),
-    { role: 'user', content: userText },
+    { role: 'user', content: ctxPre + userText },
   ];
 
   const started = Date.now();
@@ -99,7 +74,7 @@ export async function runAgent(opts) {
     if (signal?.aborted) { onEvent({ type: 'error', message: '已停止' }); break; }
     const t0 = Date.now();
     let resp;
-    try { resp = await callModel({ baseUrl, apiKey, model, messages: msgs, tools: TOOLS, signal }); }
+    try { resp = await callModel(providerType, { baseUrl, apiKey, model, messages: msgs, tools: TOOLS, signal }); }
     catch (e) {
       if (e?.name === 'AbortError') { onEvent({ type: 'error', message: '已停止' }); break; }
       throw e;

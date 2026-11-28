@@ -10,59 +10,55 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;font:14px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 600px at 70% -10%,#161b26,#0f1115);color:var(--txt);overflow:hidden}
-header{height:52px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(18,21,27,.7);backdrop-filter:blur(8px)}
+header{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(18,21,27,.7);backdrop-filter:blur(8px)}
 header .brand{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 header .brand .logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--acc),#8a6bff);display:grid;place-items:center;font-size:13px}
-header .uri{flex:1;max-width:560px}
+header .uri{flex:1;max-width:520px}
 input,textarea,select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;width:100%}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc2);box-shadow:0 0 0 3px rgba(91,140,255,.15)}
 textarea{resize:vertical;min-height:48px}
 button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;transition:.15s}
 button:hover{background:var(--acc2)}button.sec{background:#242a35;color:var(--txt)}button.sec:hover{background:#2c3340}
 button.ghost{background:transparent;color:var(--sub);border:1px solid var(--line)}button.ghost:hover{color:var(--txt);border-color:var(--dim)}
+button.mini{padding:3px 8px;font-size:12px;border-radius:6px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:8px}.row>*{flex:1}
 small{color:var(--sub)}
-/* layout */
-main{display:grid;grid-template-columns:238px minmax(430px,1fr) 372px;height:calc(100vh - 52px)}
+main{display:grid;grid-template-columns:236px minmax(420px,1fr) 366px;height:calc(100vh - 52px)}
 aside{border-right:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;min-height:0}
 .aside-hd{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line2)}
 .aside-hd b{font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px}
 .slist{overflow:auto;flex:1;padding:8px}
 .sitem{padding:9px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:3px;border:1px solid transparent}
-.sitem:hover{background:#1a1e26}
-.sitem.active{background:#1d2330;border-color:var(--line)}
-.sitem .t{flex:1;min-width:0}
-.sitem .t .name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitem:hover{background:#1a1e26}.sitem.active{background:#1d2330;border-color:var(--line)}
+.sitem .t{flex:1;min-width:0}.sitem .t .name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sitem .t .meta{font-size:11px;color:var(--dim)}
-.sitem .del{opacity:0;color:var(--dim);font-size:15px;padding:0 4px}
-.sitem:hover .del{opacity:1}.sitem .del:hover{color:var(--err)}
-/* center chat */
+.sitem .del{opacity:0;color:var(--dim);font-size:15px;padding:0 4px}.sitem:hover .del{opacity:1}.sitem .del:hover{color:var(--err)}
 .center{display:flex;flex-direction:column;min-height:0;min-width:0}
-.usage{border-bottom:1px solid var(--line);padding:12px 20px;background:var(--panel);display:grid;grid-template-columns:repeat(3,auto);gap:6px 40px;justify-content:start}
-.usage .u{display:flex;gap:14px;font-size:12px}
-.usage .u .k{color:var(--dim);min-width:64px}
-.usage .u .v{color:var(--txt);font-variant-numeric:tabular-nums}
-.thread{flex:1;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
-.composer{border-top:1px solid var(--line);padding:12px 16px;background:var(--panel)}
+.usage{border-bottom:1px solid var(--line);padding:10px 20px;background:var(--panel);display:grid;grid-template-columns:repeat(3,auto);gap:5px 34px;justify-content:start}
+.usage .u{display:flex;gap:12px;font-size:12px}.usage .u .k{color:var(--dim);min-width:60px}.usage .u .v{color:var(--txt);font-variant-numeric:tabular-nums}
+.thread{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.composer{border-top:1px solid var(--line);padding:10px 14px;background:var(--panel)}
+.ctxbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.ctxbar:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:3px 6px 3px 10px;font-size:12px}
+.chip .x{cursor:pointer;color:var(--dim);padding:0 3px}.chip .x:hover{color:var(--err)}
+.chip .ic{opacity:.8}
 .composer .bar{display:flex;gap:8px;align-items:center;margin-top:8px}
 .modelbadge{font-size:12px;color:var(--sub);background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:4px 10px;display:flex;align-items:center;gap:6px}
 .modelbadge .d{width:7px;height:7px;border-radius:50%;background:var(--ok)}
-/* messages */
 .msg{max-width:90%;display:flex;flex-direction:column;gap:6px}
-.msg.user{align-self:flex-end}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.user .chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
 .msg.user .bub{background:linear-gradient(135deg,#2b3a5e,#243050);border:1px solid #33456e;border-radius:14px 14px 4px 14px;padding:10px 14px;white-space:pre-wrap;word-break:break-word}
 .msg.assistant{align-self:flex-start;width:90%}
 .arow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-bottom:2px}
 .arow .av{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#8a6bff,var(--acc));display:grid;place-items:center;font-size:11px;color:#fff;font-weight:700}
-.arow .mn{color:var(--txt);font-weight:600}
-.arow .mt{color:var(--dim)}
+.arow .mn{color:var(--txt);font-weight:600}.arow .mt{color:var(--dim)}
 .think{font-size:12px;color:var(--dim);margin:2px 0}
 .think .dot{width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block;margin-right:6px;animation:p 1.1s infinite}
 @keyframes p{50%{opacity:.25}}
 .txt{white-space:pre-wrap;word-break:break-word;line-height:1.6}
-.txt p{margin:0 0 8px}.txt p:last-child{margin:0}
-/* tool group */
 .tgroup{border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow:hidden;margin-top:4px}
 .tgroup>summary{cursor:pointer;padding:8px 12px;font-size:12px;color:var(--sub);list-style:none;display:flex;align-items:center;gap:8px;user-select:none}
 .tgroup>summary::-webkit-details-marker{display:none}
@@ -70,41 +66,46 @@ aside{border-right:1px solid var(--line);background:var(--panel2);display:flex;f
 .tgroup[open]>summary{border-bottom:1px solid var(--line2)}
 .trow{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line2);font:12px ui-monospace,Consolas,monospace}
 .trow:last-child{border-bottom:0}
-.trow .ic{width:18px;text-align:center;opacity:.9}
-.trow .nm{color:var(--txt);font-weight:600;min-width:96px}
+.trow .ic{width:18px;text-align:center;opacity:.9}.trow .nm{color:var(--txt);font-weight:600;min-width:96px}
 .trow .arg{color:var(--dim);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow .st{font-size:13px}.trow .st.ok{color:var(--ok)}.trow .st.err{color:var(--err)}
-.trow .st.run{color:var(--warn);animation:p 1s infinite}
+.trow .st{font-size:13px}.trow .st.ok{color:var(--ok)}.trow .st.err{color:var(--err)}.trow .st.run{color:var(--warn);animation:p 1s infinite}
 .errbox{color:var(--err);background:rgba(240,104,95,.1);border:1px solid rgba(240,104,95,.3);border-radius:8px;padding:8px 12px;font-size:13px}
-/* right panel */
 .right{border-left:1px solid var(--line);background:var(--panel2);overflow:auto;padding:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:13px}
 .card h2{font-size:11px;margin:0 0 10px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:7px}
 .card h2 .n{margin-left:auto;color:var(--dim);text-transform:none;font-size:11px}
 label{display:block;color:var(--sub);font-size:12px;margin:8px 0 4px}
-.flist{display:flex;flex-direction:column;gap:2px;max-height:160px;overflow:auto;margin-top:6px}
-.flist label{display:flex;align-items:center;gap:8px;margin:0;color:var(--txt);font-size:13px;padding:4px 7px;border-radius:6px}
-.flist label:hover{background:#1a1e26}.flist input{width:auto}
-.flist code{color:var(--dim);font-size:11px;margin-left:auto}
-.sess{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;background:var(--panel2);font-size:13px}
-.sess .id{color:var(--acc);font-weight:700}
-.sess .run{color:var(--warn)}.sess .fin{color:var(--ok)}
+.flist{display:flex;flex-direction:column;gap:2px;max-height:180px;overflow:auto;margin-top:6px}
+.frow{display:flex;align-items:center;gap:8px;padding:4px 7px;border-radius:6px;font-size:13px}
+.frow:hover{background:#1a1e26}.frow input{width:auto}.frow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow code{color:var(--dim);font-size:11px}.frow .att{cursor:pointer;color:var(--dim);opacity:0}.frow:hover .att{opacity:1}.frow .att:hover{color:var(--acc)}
 #log{font:11px/1.5 ui-monospace,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:120px;overflow:auto;white-space:pre-wrap;color:var(--dim)}
 .empty{color:var(--dim);font-size:13px;text-align:center;padding:24px 10px;line-height:1.8}
+.sess{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;background:var(--panel2);font-size:13px}
+.sess .id{color:var(--acc);font-weight:700}.sess .run{color:var(--warn)}.sess .fin{color:var(--ok)}
+/* modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center}
+.modal .box{width:620px;max-width:94vw;max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tab{padding:6px 12px;border-radius:8px 8px 0 0;cursor:pointer;color:var(--sub);font-size:13px}
+.tab.on{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-bottom-color:transparent}
+.field{margin-bottom:10px}.field label{margin-top:0}
+.hint{font-size:11px;color:var(--dim);margin-top:2px}
+.mono{font-family:ui-monospace,Consolas,monospace}
 </style></head><body>
 <header>
   <div class="brand"><span class="logo">✦</span>pencil-cli-console</div>
-  <div class="uri"><input id="uri" placeholder=".pen 文档 URI（file:///…）— 留空 = pen.dev 当前打开的文档"></div>
-  <button class="ghost" id="refresh">刷新容器</button>
+  <div class="uri"><input id="uri" placeholder=".pen 文档 URI（file:///…）— 留空 = 活动文档"></div>
+  <button class="ghost mini" id="refresh">刷新容器</button>
+  <button class="ghost mini" id="attachSel" title="把 pen.dev 当前选中的图层/组件挂为上下文">🎯 附加选中</button>
+  <button class="sec" id="cfgBtn">⚙ 设置</button>
 </header>
 <main>
-  <!-- 历史会话 -->
   <aside>
-    <div class="aside-hd"><b>历史会话</b><button id="newSess" class="sec" style="padding:4px 10px;font-size:12px">+ 新建</button></div>
+    <div class="aside-hd"><b>历史会话</b><button id="newSess" class="sec mini">+ 新建</button></div>
     <div class="slist" id="slist"></div>
   </aside>
 
-  <!-- 对话 -->
   <section class="center">
     <div class="usage" id="usage" style="display:none">
       <div class="u"><span class="k">工作用时</span><span class="v" id="u_time">–</span></div>
@@ -116,10 +117,10 @@ label{display:block;color:var(--sub);font-size:12px;margin:8px 0 4px}
     </div>
     <div class="thread" id="thread"></div>
     <div class="composer">
-      <textarea id="input" placeholder="让 agent 画 / 改点什么…（Ctrl+Enter 发送）"></textarea>
+      <div class="ctxbar" id="ctxbar"></div>
+      <textarea id="input" placeholder="让 agent 画 / 改点什么…（Ctrl+Enter 发送；🎯 可附加 pen.dev 选中的组件作为上下文）"></textarea>
       <div class="bar">
-        <span class="modelbadge"><span class="d"></span><span id="mb_model">未配置模型</span></span>
-        <button class="sec" id="cfgBtn">模型配置</button>
+        <span class="modelbadge"><span class="d"></span><span id="mb_model">未配置</span></span>
         <div style="flex:1"></div>
         <button id="stop" class="ghost" style="display:none">⏹ 停止</button>
         <button id="send">发送 ➤</button>
@@ -127,7 +128,6 @@ label{display:block;color:var(--sub);font-size:12px;margin:8px 0 4px}
     </div>
   </section>
 
-  <!-- 编排 / 容器 / 日志 -->
   <section class="right">
     <div class="card"><h2>并行 / 多进程编排<span class="n">不受套餐并发锁</span></h2>
       <div class="row"><div><label>路数 N</label><input id="n" type="number" value="3" min="1" max="12"></div>
@@ -142,17 +142,37 @@ label{display:block;color:var(--sub);font-size:12px;margin:8px 0 4px}
   </section>
 </main>
 
-<!-- 模型配置弹层 -->
-<div id="cfgModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;align-items:center;justify-content:center">
-  <div style="width:440px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px">
-    <h2 style="margin:0 0 6px;font-size:14px">模型配置 · 直连中转站</h2>
-    <small>与 pen.dev 无关；Key 仅存本机 localStorage，随请求经本机服务转发中转站，不落盘。</small>
-    <label>Base URL</label><input id="m_base" placeholder="https://你的中转站/v1">
-    <div class="row"><div><label>API Key</label><input id="m_key" type="password" placeholder="sk-..."></div>
-    <div><label>模型名</label><input id="m_model" placeholder="claude-... / gpt-4o"></div></div>
-    <div class="row" style="margin-top:14px"><button class="sec" id="cfgClose">取消</button><button id="cfgSave">保存</button></div>
+<!-- 设置弹层：模型供应商 + MCP 服务器 -->
+<div class="modal" id="cfgModal"><div class="box">
+  <div class="tabs"><div class="tab on" data-tab="model">模型供应商</div><div class="tab" data-tab="mcp">pen.dev MCP 服务器</div></div>
+
+  <div id="tab-model">
+    <div class="field"><label>供应商类型</label><select id="m_provider"></select><div class="hint">决定 API 请求格式；可扩展，OpenAI 兼容覆盖多数中转站。</div></div>
+    <div class="field"><label>Base URL</label><input id="m_base" placeholder="https://你的中转站/v1"></div>
+    <div class="row"><div class="field" style="flex:1"><label>API Key</label><input id="m_key" type="password" placeholder="sk-..."></div>
+    <div class="field" style="flex:1"><label>模型名</label><input id="m_model" placeholder="claude-... / gpt-4o / deepseek-chat"></div></div>
+    <div class="hint">Key 仅存本机浏览器 localStorage，随请求经本机服务转发，不落盘。</div>
   </div>
-</div>
+
+  <div id="tab-mcp" style="display:none">
+    <div class="field"><label>预设</label><select id="p_preset"></select><div class="hint">选预设会填充下方字段，可再手动改。</div></div>
+    <div class="field"><label>传输方式</label><select id="t_transport"><option value="stdio">stdio（拉起本地进程）</option><option value="http">HTTP（远程 Streamable MCP，实验）</option></select></div>
+    <div id="stdioFields">
+      <div class="field"><label>命令 (command)</label><input id="c_command" class="mono" placeholder="…/mcp-server-windows-x64.exe 或 pen / npx …"></div>
+      <div class="field"><label>参数 (args，每行一个)</label><textarea id="c_args" class="mono" placeholder="-app&#10;desktop&#10;-enable_spawn_agents"></textarea></div>
+      <div class="row"><div class="field"><label>工作目录 cwd（可选）</label><input id="c_cwd" class="mono"></div>
+      <div class="field" style="max-width:120px"><label>shell</label><select id="c_shell"><option value="0">否</option><option value="1">是</option></select></div></div>
+      <div class="field"><label>环境变量 env（KEY=VAL 每行，可选）</label><textarea id="c_env" class="mono" placeholder="PEN_MCP_EXE=..."></textarea></div>
+    </div>
+    <div id="httpFields" style="display:none">
+      <div class="field"><label>URL</label><input id="h_url" class="mono" placeholder="https://host/mcp"></div>
+      <div class="field"><label>Headers（JSON，可选）</label><textarea id="h_headers" class="mono" placeholder='{"Authorization":"Bearer ..."}'></textarea></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="sec" id="mcpTest">测试连接</button><div style="flex:1"></div><span id="mcpStat" class="hint"></span></div>
+  </div>
+
+  <div class="row" style="margin-top:16px"><button class="sec" id="cfgClose">关闭</button><div style="flex:1"></div><button id="cfgSave">保存</button></div>
+</div></div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -163,30 +183,26 @@ function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>
 function fmtK(n){n=n||0;return n>=1000?(n/1000).toFixed(1)+'k':String(n);}
 function fmtDur(ms){if(!ms)return '0秒';const s=Math.round(ms/1000);if(s<60)return s+' 秒';return Math.floor(s/60)+' 分 '+(s%60)+' 秒';}
 const TOOL_IC={execute:'⚡',get_app_state:'👁',screenshot:'📷',spawn_agents:'🧩'};
+let PRESETS={}, PRESETVALS={};
 
 /* ---------- 消息渲染 ---------- */
-function renderUser(m){const d=document.createElement('div');d.className='msg user';d.innerHTML=`<div class="bub">${esc(m.content)}</div>`;return d;}
-function renderToolGroup(calls){
-  const det=document.createElement('details');det.className='tgroup';det.open=true;
+function renderUser(m){const d=document.createElement('div');d.className='msg user';
+  if(m.context&&m.context.length){const c=document.createElement('div');c.className='chips';c.innerHTML=m.context.map(x=>`<span class="chip"><span class="ic">🎯</span>${esc(x.name||x.id)}</span>`).join('');d.appendChild(c);}
+  const b=document.createElement('div');b.className='bub';b.textContent=m.content;d.appendChild(b);return d;}
+function renderToolGroup(calls){const det=document.createElement('details');det.className='tgroup';det.open=true;
   det.innerHTML=`<summary><span class="chev">▸</span>🔧 ${calls.length} 次工具调用</summary>`;
   for(const c of calls){const r=document.createElement('div');r.className='trow';
     const st=c.pending?'<span class="st run">◐</span>':(c.ok?'<span class="st ok">✓</span>':'<span class="st err">✗</span>');
-    r.innerHTML=`<span class="ic">${TOOL_IC[c.name]||'🔧'}</span><span class="nm">${esc(c.name)}</span><span class="arg" title="${esc(JSON.stringify(c.args))}">${esc(JSON.stringify(c.args).slice(0,80))}</span>${st}`;
-    det.appendChild(r);}
-  return det;
-}
-function renderAssistant(m){
-  const d=document.createElement('div');d.className='msg assistant';
+    r.innerHTML=`<span class="ic">${TOOL_IC[c.name]||'🔧'}</span><span class="nm">${esc(c.name)}</span><span class="arg" title="${esc(JSON.stringify(c.args))}">${esc(JSON.stringify(c.args).slice(0,80))}</span>${st}`;det.appendChild(r);}
+  return det;}
+function renderAssistant(m){const d=document.createElement('div');d.className='msg assistant';
   const head=document.createElement('div');head.className='arow';
-  head.innerHTML=`<span class="av">A</span><span class="mn">${esc(m.model||'agent')}</span><span class="mt">· ${fmtDur(m.elapsedMs)} · ${m.usage?.rounds||0} 轮</span>`;
-  d.appendChild(head);
+  head.innerHTML=`<span class="av">A</span><span class="mn">${esc(m.model||'agent')}</span><span class="mt">· ${fmtDur(m.elapsedMs)} · ${m.usage?.rounds||0} 轮</span>`;d.appendChild(head);
   for(const b of (m.blocks||[])){
     if(b.type==='text'){const t=document.createElement('div');t.className='txt';t.textContent=b.text;d.appendChild(t);}
-    else if(b.type==='tools'){d.appendChild(renderToolGroup(b.calls));}
-  }
+    else if(b.type==='tools'){d.appendChild(renderToolGroup(b.calls));}}
   if(m.error){const e=document.createElement('div');e.className='errbox';e.textContent=m.error;d.appendChild(e);}
-  return d;
-}
+  return d;}
 function renderMsg(m){return m.role==='user'?renderUser(m):renderAssistant(m);}
 
 /* ---------- 会话侧栏 ---------- */
@@ -194,85 +210,111 @@ let CURRENT=null;
 async function loadSessions(){try{const j=await api('/api/sessions');renderSessions(j.sessions);}catch(e){log('会话列表失败: '+e.message);}}
 function renderSessions(list){const g=$('#slist');if(!list.length){g.innerHTML='<div class="empty">还没有会话<br>点上方「+ 新建」开始</div>';return;}
   g.innerHTML=list.map(s=>`<div class="sitem${s.id===CURRENT?' active':''}" data-id="${s.id}"><div class="t"><div class="name">${esc(s.title||'新会话')}</div><div class="meta">${new Date(s.updatedAt).toLocaleString()} · ${s.messageCount||0} 条</div></div><span class="del" data-del="${s.id}">✕</span></div>`).join('');
-  g.querySelectorAll('.sitem').forEach(el=>el.onclick=e=>{if(e.target.dataset.del){return;}openSession(el.dataset.id);});
-  g.querySelectorAll('[data-del]').forEach(el=>el.onclick=async e=>{e.stopPropagation();await api('/api/sessions/'+el.dataset.del,undefined,'DELETE');if(CURRENT===el.dataset.del){CURRENT=null;$('#thread').innerHTML='';}loadSessions();});}
-async function openSession(id){CURRENT=id;const s=await api('/api/sessions/'+id);
-  $('#uri').value=s.uri||$('#uri').value;
-  const th=$('#thread');th.innerHTML='';let lastU=null;
-  for(const m of s.messages){th.appendChild(renderMsg(m));if(m.role==='assistant')lastU=m;}
-  setUsage(lastU?.usage,lastU?.elapsedMs);th.scrollTop=th.scrollHeight;
-  loadSessions();}
-function newSession(){CURRENT=null;$('#thread').innerHTML='<div class="empty">新会话 · 在下方输入，或先配置模型<br>画布实时效果请在 pen.dev 官方 App 查看</div>';setUsage(null);loadSessions();}
+  g.querySelectorAll('.sitem').forEach(el=>el.onclick=e=>{if(e.target.dataset.del)return;openSession(el.dataset.id);});
+  g.querySelectorAll('[data-del]').forEach(el=>el.onclick=async e=>{e.stopPropagation();await api('/api/sessions/'+el.dataset.del,undefined,'DELETE');if(CURRENT===el.dataset.del){CURRENT=null;newSession();}loadSessions();});}
+async function openSession(id){CURRENT=id;const s=await api('/api/sessions/'+id);$('#uri').value=s.uri||$('#uri').value;
+  const th=$('#thread');th.innerHTML='';let lastU=null;for(const m of s.messages){th.appendChild(renderMsg(m));if(m.role==='assistant')lastU=m;}
+  setUsage(lastU?.usage,lastU?.elapsedMs);th.scrollTop=th.scrollHeight;loadSessions();}
+function newSession(){CURRENT=null;ATTACHED=[];renderCtx();$('#thread').innerHTML='<div class="empty">新会话 · 输入即开始<br>画布实时效果请在 pen.dev 官方 App 查看</div>';setUsage(null);loadSessions();}
 
 /* ---------- 用量条 ---------- */
 function setUsage(u,elapsed){if(!u){$('#usage').style.display='none';return;}$('#usage').style.display='grid';
   $('#u_time').textContent=fmtDur(elapsed);$('#u_in').textContent=fmtK(u.input);$('#u_out').textContent=fmtK(u.output);
   $('#u_cache').textContent=fmtK(u.cacheRead);$('#u_ctx').textContent=fmtK(u.context);$('#u_rounds').textContent=u.rounds;}
 
+/* ---------- 指定组件（上下文 chips） ---------- */
+let ATTACHED=[];
+function renderCtx(){$('#ctxbar').innerHTML=ATTACHED.map((c,i)=>`<span class="chip"><span class="ic">🎯</span>${esc(c.name||c.id)}<span class="x" data-i="${i}">✕</span></span>`).join('');
+  $('#ctxbar').querySelectorAll('.x').forEach(x=>x.onclick=()=>{ATTACHED.splice(+x.dataset.i,1);renderCtx();});}
+function attach(o){if(!o||!o.id)return;if(ATTACHED.some(a=>a.id===o.id))return;ATTACHED.push({id:o.id,name:o.name,type:o.type});renderCtx();}
+async function attachSelected(){try{const j=await api('/api/selection');if(!j.selected.length&&!j.components.length){log('pen.dev 无选中图层');return;}j.selected.forEach(attach);if(j.selected.length)log('已附加选中 '+j.selected.length+' 项');else log('无选中，可展开组件挑');}catch(e){log('附加失败: '+e.message);}}
+
 /* ---------- 对话（SSE） ---------- */
 let CTRL=null;
-function cfg(){return{base:$('#m_base').value.trim(),key:$('#m_key').value.trim(),model:$('#m_model').value.trim()};}
+function cfg(){return{provider:$('#m_provider').value||'openai',base:$('#m_base').value.trim(),key:$('#m_key').value.trim(),model:$('#m_model').value.trim()};}
 async function sendChat(){
   const text=$('#input').value.trim();if(!text)return;
-  const c=cfg();if(!c.base||!c.key||!c.model){openCfg();log('请先配置模型');return;}
-  $('#input').value='';saveCfg();
-  if(CURRENT===null&&$('#thread').querySelector('.empty'))$('#thread').innerHTML='';
-  $('#thread').appendChild(renderUser({content:text}));
-  // 建占位助手消息，流式更新
+  const c=cfg();if(!c.base||!c.key||!c.model){openCfg('model');log('请先配置模型');return;}
+  $('#input').value='';saveModel();
+  if($('#thread').querySelector('.empty'))$('#thread').innerHTML='';
+  const ctx=[...ATTACHED];
+  $('#thread').appendChild(renderUser({content:text,context:ctx}));
   const live={role:'assistant',model:c.model,blocks:[],usage:{input:0,output:0,cacheRead:0,total:0,rounds:0,context:0},elapsedMs:0};
   const node=renderAssistant(live);$('#thread').appendChild(node);
-  setUsage(live.usage,0);$('#send').disabled=true;$('#stop').style.display='';
+  setUsage(live.usage,0);$('#send').disabled=true;$('#stop').style.display='';ATTACHED=[];renderCtx();
   CTRL=new AbortController();
-  const body={uri:uri(),sessionId:CURRENT,userText:text,model:c.model,apiKey:c.key,baseUrl:c.base};
+  const body={uri:uri(),sessionId:CURRENT,userText:text,model:c.model,apiKey:c.key,baseUrl:c.base,providerType:c.provider,context:ctx};
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:CTRL.signal});
-    const rd=r.body.getReader();const dec=new TextDecoder();let buf='';
-    const handle=(e)=>{
-      if(e.type==='session'){CURRENT=e.sessionId;}
-      else if(e.type==='meta'){live.model=e.model||live.model;live.elapsedMs=0;}
-      else if(e.type==='thinking'){live._think=e.ms;}
-      else if(e.type==='usage'){live.usage=e.usage;live.elapsedMs=e.elapsedMs;setUsage(e.usage,e.elapsedMs);}
-      else if(e.type==='assistant'){live.blocks.push({type:'text',text:e.text});}
-      else if(e.type==='tool'){let g=live.blocks[live.blocks.length-1];if(!g||g.type!=='tools'){g={type:'tools',calls:[]};live.blocks.push(g);}g.calls.push({name:e.name,args:e.args,pending:true,ok:true});}
-      else if(e.type==='tool_result'){const g=[...live.blocks].reverse().find(b=>b.type==='tools');const c2=g&&[...g.calls].reverse().find(x=>x.pending);if(c2){c2.pending=false;c2.ok=e.ok!==false;c2.preview=e.preview;}}
-      else if(e.type==='error'){live.error=e.message;}
-      else if(e.type==='done'){if(e.message){live.blocks=e.message.blocks||live.blocks;live.usage=e.message.usage||live.usage;live.elapsedMs=e.message.elapsedMs||live.elapsedMs;live.error=e.message.error;}setUsage(live.usage,live.elapsedMs);loadSessions();}
-      renderInto(node,live);$('#thread').scrollTop=$('#thread').scrollHeight;
-    };
-    while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){const ch=buf.slice(0,i);buf=buf.slice(i+2);const dl=ch.split('\n').find(l=>l.startsWith('data: '));if(dl){try{handle(JSON.parse(dl.slice(6)));}catch{}}}}
-  }catch(e){if(e.name!=='AbortError'){live.error=String(e.message||e);renderInto(node,live);}}
-  finally{CTRL=null;$('#send').disabled=false;$('#stop').style.display='none';}
+    if(!r.ok||!r.body){const e=await r.json().catch(()=>({error:'HTTP '+r.status}));live.error=e.error||('HTTP '+r.status);}
+    else{
+      const rd=r.body.getReader();const dec=new TextDecoder();let buf='';
+      const handle=(e)=>{
+        if(e.type==='session'){CURRENT=e.sessionId;}
+        else if(e.type==='meta'){live.model=e.model||live.model;}
+        else if(e.type==='usage'){live.usage=e.usage;live.elapsedMs=e.elapsedMs;setUsage(e.usage,e.elapsedMs);}
+        else if(e.type==='assistant'){live.blocks.push({type:'text',text:e.text});}
+        else if(e.type==='tool'){let g=live.blocks[live.blocks.length-1];if(!g||g.type!=='tools'){g={type:'tools',calls:[]};live.blocks.push(g);}g.calls.push({name:e.name,args:e.args,pending:true,ok:true});}
+        else if(e.type==='tool_result'){const g=[...live.blocks].reverse().find(b=>b.type==='tools');const c2=g&&[...g.calls].reverse().find(x=>x.pending);if(c2){c2.pending=false;c2.ok=e.ok!==false;c2.preview=e.preview;}}
+        else if(e.type==='error'){live.error=e.message;}
+        else if(e.type==='done'){if(e.message){live.blocks=e.message.blocks||live.blocks;live.usage=e.message.usage||live.usage;live.elapsedMs=e.message.elapsedMs||live.elapsedMs;}setUsage(live.usage,live.elapsedMs);loadSessions();}
+        renderInto(node,live);$('#thread').scrollTop=$('#thread').scrollHeight;
+      };
+      while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){const ch=buf.slice(0,i);buf=buf.slice(i+2);const dl=ch.split('\n').find(l=>l.startsWith('data: '));if(dl){try{handle(JSON.parse(dl.slice(6)));}catch{}}}}
+    }
+  }catch(e){if(e.name!=='AbortError')live.error=String(e.message||e);}
+  finally{renderInto(node,live);CTRL=null;$('#send').disabled=false;$('#stop').style.display='none';}
 }
-// 把 live 对象画进已存在的节点（复用 renderAssistant 的构造）
 function renderInto(node,live){node.innerHTML='';const fresh=renderAssistant(live);while(fresh.firstChild)node.appendChild(fresh.firstChild);}
 
 /* ---------- 编排（方案 A） ---------- */
 let FRAMES=[];
 async function refresh(){try{const j=await api('/api/state?uri='+encodeURIComponent(uri()));FRAMES=j.frames;$('#fcount').textContent=FRAMES.length;renderFrames();}catch(e){log('刷新失败: '+e.message);}}
-function renderFrames(){const g=$('#frames');g.innerHTML=FRAMES.length?FRAMES.map(f=>`<label><input type="checkbox" class="ck" data-id="${f.id}"><span>${esc(f.name)}</span><code>${f.id}</code></label>`).join(''):'<small>（无顶层框，可“仅建框”）</small>';}
+function renderFrames(){const g=$('#frames');g.innerHTML=FRAMES.length?FRAMES.map(f=>`<div class="frow"><input type="checkbox" class="ck" data-id="${f.id}"><span class="nm">${esc(f.name)}</span><code>${f.id}</code><span class="att" data-att="${f.id}" data-nm="${esc(f.name)}" title="挂为上下文">🎯</span></div>`).join(''):'<small>（无顶层框，可“仅建框”）</small>';
+  g.querySelectorAll('[data-att]').forEach(a=>a.onclick=()=>{attach({id:a.dataset.att,name:a.dataset.nm,type:'frame'});log('已挂容器 '+a.dataset.nm);});}
 function parsePrint(t){const o=[];for(const l of (t||'').split(/\r?\n/)){const m=l.trim().match(/^(\S+)\s*\|\s*(.+)$/);if(m)o.push({id:m[1],name:m[2]});}return o;}
 async function mkFrames(n){const js=[];for(let i=1;i<=n;i++){js.push(`p${i}=FindEmptySpace({width:600,height:800,padding:80})`);js.push(`f${i}=Insert(document,{type:"frame",name:"Lane ${i}",x:p${i}.x,y:p${i}.y,width:600,height:800,fill:"#FAFAF7",placeholder:true})`);js.push(`Print(f${i},"|","Lane ${i}")`);}const r=await api('/api/execute',{uri:uri(),input:js.join('\n')});await refresh();return parsePrint(r.prints);}
 let SESS=0;
 function addSess(n){SESS++;const d=document.createElement('div');d.className='sess';d.innerHTML=`<span class="id">run #${SESS}</span><span>${n} 路</span><span class="run"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block;margin-right:5px;animation:p 1s infinite"></span>运行中</span>`;$('#sessions').prepend(d);$('#sesscount').textContent=SESS;return d;}
 async function launch(){const n=+$('#n').value;try{let targets=$('#src').value==='auto'?(await mkFrames(n)).slice(0,n):[...document.querySelectorAll('.ck:checked')].map(c=>({id:c.dataset.id}));if(!targets.length){log('没有可用容器');return;}const tmpl=$('#tmpl').value;const config=targets.map((t,i)=>({prompt:tmpl.replaceAll('{i}',i+1),containerNodes:[t.id]}));const j=await api('/api/spawn',{uri:uri(),config});log('spawn: '+j.text);const card=addSess(config.length);setTimeout(()=>{card.querySelector('.run').outerHTML='<span class="fin">已启动 ✓</span>';},1500);}catch(e){log('发起失败: '+e.message);}}
 
-/* ---------- 配置弹层 ---------- */
+/* ---------- 设置：模型 + MCP ---------- */
 const CFG='pencil_console_cfg';
-function loadCfg(){try{const c=JSON.parse(localStorage.getItem(CFG)||'{}');$('#m_base').value=c.base||'';$('#m_key').value=c.key||'';$('#m_model').value=c.model||'';updateBadge();}catch{}}
-function saveCfg(){localStorage.setItem(CFG,JSON.stringify(cfg()));updateBadge();}
-function updateBadge(){$('#mb_model').textContent=cfg().model||'未配置模型';}
-function openCfg(){$('#cfgModal').style.display='flex';}
+function loadModel(){try{const c=JSON.parse(localStorage.getItem(CFG)||'{}');$('#m_base').value=c.base||'';$('#m_key').value=c.key||'';$('#m_model').value=c.model||'';$('#m_provider').value=c.provider||'openai';updateBadge();}catch{}}
+function applyModel(m){if(!m)return;if(m.provider)$('#m_provider').value=m.provider;if(m.base!=null)$('#m_base').value=m.base;if(m.key!=null)$('#m_key').value=m.key;if(m.model!=null)$('#m_model').value=m.model;updateBadge();}
+function saveModel(){localStorage.setItem(CFG,JSON.stringify(cfg()));updateBadge();}
+function updateBadge(){const c=cfg();$('#mb_model').textContent=(c.provider!=='openai'?c.provider+' · ':'')+(c.model||'未配置');}
+function fillMcpForm(m){$('#t_transport').value=m.transport||'stdio';$('#c_command').value=m.command||'';$('#c_args').value=(m.args||[]).join('\n');$('#c_cwd').value=m.cwd||'';$('#c_shell').value=m.shell?'1':'0';
+  $('#c_env').value=Object.entries(m.env||{}).map(([k,v])=>k+'='+v).join('\n');$('#h_url').value=m.url||'';$('#h_headers').value=m.headers&&Object.keys(m.headers).length?JSON.stringify(m.headers):'';syncTransportUI();}
+function readMcpForm(){const transport=$('#t_transport').value;const o={transport,shell:$('#c_shell').value==='1'};
+  if(transport==='stdio'){o.command=$('#c_command').value.trim();o.args=$('#c_args').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);o.cwd=$('#c_cwd').value.trim();o.env={};for(const l of $('#c_env').value.split(/\r?\n/)){const m=l.match(/^([^=]+)=(.*)$/);if(m)o.env[m[1].trim()]=m[2];}o.url='';o.headers={};}
+  else{o.command='';o.args=[];o.env={};o.cwd='';o.url=$('#h_url').value.trim();try{o.headers=$('#h_headers').value.trim()?JSON.parse($('#h_headers').value):{};}catch{o.headers={};}}
+  return o;}
+function syncTransportUI(){const http=$('#t_transport').value==='http';$('#stdioFields').style.display=http?'none':'';$('#httpFields').style.display=http?'':'none';}
+async function loadConfig(){try{const j=await api('/api/config');
+  $('#m_provider').innerHTML=(j.providers||[{type:'openai',label:'OpenAI'}]).map(p=>`<option value="${p.type}">${esc(p.label)}</option>`).join('');
+  PRESETS={};PRESETVALS=j.presetValues||{};$('#p_preset').innerHTML='<option value="">（当前/自定义）</option>'+j.presets.map(p=>`<option value="${p.id}">${esc(p.label)}</option>`).join('');
+  // 模型配置：服务端文件为主源，缺省回退 localStorage
+  if(j.model&&(j.model.base||j.model.model||j.model.key||j.model.provider))applyModel(j.model);else loadModel();
+  fillMcpForm(j.mcp||{});}catch(e){log('配置加载失败: '+e.message);loadModel();}}
+function openCfg(tab){$('#cfgModal').style.display='flex';switchTab(tab||'model');}
 function closeCfg(){$('#cfgModal').style.display='none';}
+function switchTab(t){$('#cfgModal .tab').forEach(el=>el.classList.toggle('on',el.dataset.tab===t));$('#tab-model').style.display=t==='model'?'':'none';$('#tab-mcp').style.display=t==='mcp'?'':'none';}
+async function saveAll(){saveModel();try{const j=await api('/api/config',{mcp:readMcpForm(),model:cfg()});log('配置已持久化到 .data/config.json（'+(j.mcp.transport||'stdio')+' · '+(j.model&&j.model.model||'模型未填')+'）');}catch(e){log('保存失败: '+e.message);}}
+async function testMcp(){try{$('#mcpStat').textContent='测试中…';const j=await api('/api/selection');$('#mcpStat').textContent=`✅ 选中 ${j.selected.length} / 组件 ${j.components.length}`;log('MCP 连接正常');}catch(e){$('#mcpStat').textContent='❌ '+e.message;log('MCP 连接失败: '+e.message);}}
 
 /* ---------- 绑定 ---------- */
-$('#send').onclick=sendChat;
-$('#stop').onclick=()=>{if(CTRL)CTRL.abort();};
+$('#send').onclick=sendChat;$('#stop').onclick=()=>{if(CTRL)CTRL.abort();};
 $('#input').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')sendChat();});
-$('#newSess').onclick=newSession;
-$('#refresh').onclick=refresh;$('#launch').onclick=launch;$('#mkframes').onclick=()=>mkFrames(+$('#n').value);
-$('#cfgBtn').onclick=openCfg;$('#cfgClose').onclick=closeCfg;$('#cfgSave').onclick=()=>{saveCfg();closeCfg();};
+$('#newSess').onclick=newSession;$('#refresh').onclick=refresh;$('#launch').onclick=launch;$('#mkframes').onclick=()=>mkFrames(+$('#n').value);
+$('#attachSel').onclick=attachSelected;
+$('#cfgBtn').onclick=()=>openCfg('model');$('#cfgClose').onclick=closeCfg;$('#cfgSave').onclick=saveAll;$('#mcpTest').onclick=testMcp;
+$('#cfgModal .tab').forEach(el=>el.onclick=()=>switchTab(el.dataset.tab));
 $('#cfgModal').onclick=e=>{if(e.target.id==='cfgModal')closeCfg();};
+$('#t_transport').onchange=syncTransportUI;
+$('#p_preset').onchange=e=>{const v=PRESETVALS[e.target.value];if(v)fillMcpForm(v);};
+['m_base','m_key','m_model','m_provider'].forEach(id=>$('#'+id).addEventListener('change',saveModel));
 
-loadCfg();loadSessions();refresh();newSession();
+loadConfig();loadSessions();refresh();newSession();
 </script>
 </body></html>

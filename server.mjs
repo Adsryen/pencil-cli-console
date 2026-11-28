@@ -3,13 +3,34 @@
 // apiKey 由前端随请求体带入、只转发给中转站，服务端绝不打印/落盘
 import http from 'node:http';
 import fs from 'node:fs';
-import { callTool, textOf, imagesOf, printOf } from './mcp.mjs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { callTool, textOf, imagesOf, printOf, getMcpConfig, setMcpConfig, MCP_PRESETS, defaultMcpConfig } from './mcp.mjs';
 import { runAgent, loadSkill } from './agent.mjs';
+import { providerList } from './providers.mjs';
 import { listSessions, getSession, createSession, saveSession, deleteSession, textHistory } from './store.mjs';
 
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.PEN_CONSOLE_PORT) || 8790;
 const MAX_BODY = 4 * 1024 * 1024;
+
+// 统一配置持久化：MCP 服务器 + 模型供应商，存 .data/config.json（已 gitignore，仅本机）。
+// 注意：该文件会包含模型 API Key（明文本地文件，127.0.0.1 单用户工具）；换机/换浏览器也不丢。
+// 若想避免 key 落盘，可把 model.key 留空、仅靠浏览器 localStorage 提供。
+const CFG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '.data', 'config.json');
+let _modelConfig = {};
+function loadConfig() {
+  try { const doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); if (doc.mcp) setMcpConfig(doc.mcp); _modelConfig = doc.model || {}; } catch { /* 用默认 */ }
+}
+function saveConfig(patch) {
+  let doc = {}; try { doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); } catch {}
+  if (patch.mcp !== undefined) doc.mcp = patch.mcp;
+  if (patch.model !== undefined) doc.model = patch.model;
+  fs.mkdirSync(path.dirname(CFG_FILE), { recursive: true });
+  fs.writeFileSync(CFG_FILE, JSON.stringify(doc, null, 2));
+  return doc;
+}
+loadConfig();
 
 let _html = null;
 function getIndexHtml() {
@@ -26,6 +47,28 @@ function parseFrames(printText) {
   return out;
 }
 
+// 从 get_app_state 文本解析「当前选中节点」与「可复用组件」——官方"指定组件"的数据源
+function parseAppState(t) {
+  const grab = (label) => {
+    const m = t.match(new RegExp(label + ':\\s*([^\\n]*)'));
+    if (!m) return '';
+    const s = m[1].trim();
+    return /^(No |none|—|-)/i.test(s) ? '' : s;
+  };
+  const split = (s) => s.split(/,\s*(?=`)/); // 以反引号前瞻切分，避免切进名称
+  const selected = [];
+  for (const p of split(grab('Selected nodes'))) {
+    const m = p.match(/`([^`]+)`\s*\(([^)]+)\)\s*:\s*(.+)/);
+    if (m) selected.push({ id: m[1], type: m[2], name: m[3].trim() });
+  }
+  const components = [];
+  for (const p of split(grab('Reusable components'))) {
+    const m = p.match(/`([^`]+)`\s*:\s*(.+)/);
+    if (m) components.push({ id: m[1], type: 'component', name: m[2].trim() });
+  }
+  return { selected, components };
+}
+
 function json(res, code, obj) {
   if (res.headersSent || res.writableEnded) return;
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -36,25 +79,34 @@ async function readBody(req) {
   const chunks = []; let size = 0;
   for await (const c of req) { chunks.push(c); size += c.length; if (size > MAX_BODY) { const e = new Error('body too large'); e.code = 'EBODY'; throw e; } }
   if (!size) return {};
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+  let str = Buffer.concat(chunks).toString('utf8');
+  if (str.charCodeAt(0) === 0xFEFF) str = str.slice(1); // 剥离 UTF-8 BOM，兼容部分客户端
+  try { return JSON.parse(str); }
   catch { const e = new Error('invalid JSON body'); e.code = 'EBODY'; throw e; }
 }
 
 // POST /api/chat 的会话写入：确保有 session，落用户消息，跑 agent，落助手消息
 async function handleChat(req, res) {
   const b = await readBody(req);
-  if (!b.userText || !b.model || !b.apiKey || !b.baseUrl) return json(res, 400, { error: 'userText, model, apiKey, baseUrl are all required' });
+  const mc = _modelConfig || {};
+  const model = b.model || mc.model;
+  const baseUrl = b.baseUrl || mc.base;
+  const apiKey = b.apiKey || mc.key;
+  const providerType = b.providerType || mc.provider || 'openai';
+  if (!b.userText) return json(res, 400, { error: 'userText required' });
+  if (!model || !baseUrl || !apiKey) return json(res, 400, { error: '模型未配置：请在设置里填 Base URL / Key / 模型' });
 
   let sess = b.sessionId ? getSession(b.sessionId) : null;
-  if (!sess) sess = createSession({ title: (b.title || String(b.userText).slice(0, 40)), model: b.model, uri: String(b.uri || '') });
+  if (!sess) sess = createSession({ title: (b.title || String(b.userText).slice(0, 40)), model, uri: String(b.uri || '') });
   if (!sess.uri && b.uri) sess.uri = String(b.uri);
 
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
   const send = (e) => { if (!res.writableEnded && !res.destroyed) { try { res.write('data: ' + JSON.stringify(e) + '\n\n'); } catch {} } };
   send({ type: 'session', sessionId: sess.id, title: sess.title });
 
-  // 记录用户消息
-  sess.messages.push({ role: 'user', ts: Date.now(), content: String(b.userText) });
+  // 记录用户消息（含「指定组件」上下文，便于历史回放时重现 chips）
+  const context = Array.isArray(b.context) ? b.context.filter((c) => c && c.id) : [];
+  sess.messages.push({ role: 'user', ts: Date.now(), content: String(b.userText), context });
   saveSession(sess);
 
   // 支持客户端断开 -> 中断 agent
@@ -64,7 +116,8 @@ async function handleChat(req, res) {
   try {
     const { message } = await runAgent({
       uri: sess.uri, history: textHistory({ messages: sess.messages.slice(0, -1) }), userText: String(b.userText),
-      model: b.model, apiKey: b.apiKey, baseUrl: b.baseUrl, onEvent: send, signal: ac.signal,
+      model, apiKey, baseUrl, providerType, context,
+      onEvent: send, signal: ac.signal,
     });
     sess.messages.push(message);
     saveSession(sess);
@@ -97,6 +150,27 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'DELETE') { return json(res, 200, { ok: deleteSession(id) }); }
         if (req.method === 'PATCH') { const b = await readBody(req); const s = getSession(id); if (!s) return json(res, 404, { error: 'not found' }); if (b.title) s.title = b.title; if (b.uri) s.uri = b.uri; return json(res, 200, saveSession(s)); }
       }
+    }
+
+    // 配置：MCP 服务器 + 模型供应商（服务端持久化到 .data/config.json）
+    if (req.method === 'GET' && pathname === '/api/config') {
+      const presetValues = {};
+      for (const p of MCP_PRESETS) { try { presetValues[p.id] = p.make(); } catch {} }
+      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig, presets: MCP_PRESETS.map((p) => ({ id: p.id, label: p.label })), presetValues, providers: providerList() });
+    }
+    if (req.method === 'POST' && pathname === '/api/config') {
+      const b = await readBody(req);
+      if (!b || typeof b !== 'object') return json(res, 400, { error: 'config required' });
+      if (b.mcp) setMcpConfig(b.mcp);
+      if (b.model) _modelConfig = b.model;
+      saveConfig({ mcp: b.mcp ? getMcpConfig() : undefined, model: b.model ? _modelConfig : undefined });
+      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig });
+    }
+
+    // 「指定组件」数据源：当前选中节点 + 可复用组件
+    if (req.method === 'GET' && pathname === '/api/selection') {
+      const st = await callTool('get_app_state', {});
+      return json(res, 200, parseAppState(textOf(st)));
     }
 
     if (req.method === 'GET' && pathname === '/api/state') {
