@@ -17,6 +17,8 @@ $('#p_preset').onchange=e=>{const v=PRESETVALS[e.target.value];if(v)fillMcpForm(
 $('#parN').onchange=async()=>{const n=getPar();if(CURRENT){try{await api('/api/sessions/'+CURRENT,{parallelAgents:n},'PATCH');log('本会话并行数 → '+n+'（下一条消息热应用）');}catch(e){log('保存并行数失败: '+e.message);}}else{log('并行数 → '+n+'（新会话首条消息生效）');}};
 // 全局默认并行数
 $('#g_par').onchange=saveAgentDefault;
+// 内置提示词（防抖自动保存）
+$('#g_sys').addEventListener('input',saveSystemPrompt);
 
 /* 初始化（唯一一处） */
 loadConfig();loadSessions();loadDocuments();refresh();newSession();

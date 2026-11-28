@@ -79,6 +79,24 @@ aside{border-right:1px solid var(--line);background:var(--panel2);display:flex;f
 .trow .ic{width:18px;text-align:center;opacity:.9}.trow .nm{color:var(--txt);font-weight:600;min-width:96px}
 .trow .arg{color:var(--dim);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow .st{font-size:13px}.trow .st.ok{color:var(--ok)}.trow .st.err{color:var(--err)}.trow .st.run{color:var(--warn);animation:p 1s infinite}
+/* 每个工具调用可展开详情 */
+.tcall{border-bottom:1px solid var(--line2)}
+.tcall:last-child{border-bottom:0}
+.tcall>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:7px 12px;font:12px ui-monospace,Consolas,monospace}
+.tcall>summary::-webkit-details-marker{display:none}
+.tcall>summary .ic{width:18px;text-align:center;opacity:.9}.tcall>summary .nm{color:var(--txt);font-weight:600;min-width:96px}
+.tcall>summary .arg{color:var(--dim);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcall[open]>summary{background:#141820}
+.tbody{padding:8px 12px 10px;background:#0f1218}
+.tbody .sec{margin-bottom:8px}.tbody .sec:last-child{margin-bottom:0}
+.tbody b{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px}
+.tbody pre{margin:4px 0 0;font:11px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;color:#c8d0dd;background:#0b0e13;border:1px solid var(--line2);border-radius:6px;padding:7px 9px}
+/* 图层树 */
+.tnode{display:flex;align-items:center;gap:7px;padding:3px 7px;border-radius:6px;font-size:13px;cursor:default}
+.tnode:hover{background:#1a1e26}
+.tnode .tic{width:16px;text-align:center;opacity:.85}
+.tnode .tnm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnode .att{color:var(--dim);opacity:0;font-size:13px;cursor:pointer}.tnode:hover .att{opacity:1}.tnode .att:hover{color:var(--acc)}
 .errbox{color:var(--err);background:rgba(240,104,95,.1);border:1px solid rgba(240,104,95,.3);border-radius:8px;padding:8px 12px;font-size:13px}
 .right{border-left:1px solid var(--line);background:var(--panel2);overflow:auto;padding:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:13px}

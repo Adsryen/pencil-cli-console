@@ -48,22 +48,26 @@
   </section>
 
   <section class="right">
-    <div class="card"><h2>容器列表<span class="n" id="fcount"></span></h2><div class="flist" id="frames"></div></div>
+    <div class="card"><h2>图层树<span class="n" id="fcount"></span></h2><div class="flist" id="frames"></div></div>
     <div class="card"><h2>日志</h2><div id="log"></div></div>
   </section>
 </main>
 
 <!-- 设置弹层：模型供应商 + MCP 服务器 -->
 <div class="modal" id="cfgModal"><div class="box">
-  <div class="tabs"><div class="tab on" data-tab="model">模型供应商</div><div class="tab" data-tab="mcp">pen.dev MCP 服务器</div></div>
+  <div class="tabs"><div class="tab on" data-tab="model">模型供应商</div><div class="tab" data-tab="agent">Agent / 提示词</div><div class="tab" data-tab="mcp">pen.dev MCP 服务器</div></div>
 
   <div id="tab-model">
     <div class="field"><label>供应商类型</label><select id="m_provider"></select><div class="hint">决定 API 请求格式；可扩展，OpenAI 兼容覆盖多数中转站。</div></div>
     <div class="field"><label>Base URL</label><input id="m_base" placeholder="https://你的中转站/v1"></div>
     <div class="row"><div class="field" style="flex:1"><label>API Key</label><input id="m_key" type="password" placeholder="sk-..."></div>
     <div class="field" style="flex:1"><label>模型名</label><input id="m_model" placeholder="claude-... / gpt-4o / deepseek-chat"></div></div>
-    <div class="field" style="max-width:240px"><label>会话默认并行 Agent 数</label><select id="g_par"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><div class="hint">新会话的初始并行数；可在对话栏的「并行」下拉按会话热改。</div></div>
     <div class="hint">填写后自动保存到本机 .data/config.json（已 gitignore）；含 Key 明文存于该本地文件，服务仅监听 127.0.0.1。不想落盘 Key 可留空、仅靠浏览器 localStorage。</div>
+  </div>
+
+  <div id="tab-agent" style="display:none">
+    <div class="field"><label>会话默认并行 Agent 数</label><select id="g_par"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><div class="hint">新会话初始并行数（对话栏「并行」可按会话热改）。</div></div>
+    <div class="field"><label>内置提示词（追加到系统提示，优先遵循）</label><textarea id="g_sys" style="min-height:160px" placeholder="例如：始终用中文回复；优先复用现有组件；配色遵循品牌；不要自作主张加动画……"></textarea><div class="hint">对所有会话生效，作为用户自定义指令注入 agent 系统提示。留空则不追加。</div></div>
   </div>
 
   <div id="tab-mcp" style="display:none">

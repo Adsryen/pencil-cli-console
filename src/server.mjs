@@ -20,7 +20,7 @@ const MAX_BODY = 4 * 1024 * 1024;
 // 若想避免 key 落盘，可把 model.key 留空、仅靠浏览器 localStorage 提供。
 const CFG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.data', 'config.json');
 let _modelConfig = {};
-let _agentConfig = { parallelAgents: 1 };
+let _agentConfig = { parallelAgents: 1, systemPrompt: '' };
 function loadConfig() {
   try { const doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); if (doc.mcp) setMcpConfig(doc.mcp); _modelConfig = doc.model || {}; if (doc.agent) _agentConfig = { ..._agentConfig, ...doc.agent }; } catch { /* 用默认 */ }
 }
@@ -184,24 +184,39 @@ async function handleChat(req, res) {
   const send = (e) => { if (!res.writableEnded && !res.destroyed) { try { res.write('data: ' + JSON.stringify(e) + '\n\n'); } catch {} } };
   send({ type: 'session', sessionId: sess.id, title: sess.title });
 
+  // 若上次有中断未定稿的 in-progress 助手消息，先定稿（保留部分记录）
+  for (const m of sess.messages) if (m._inprogress) delete m._inprogress;
+
   // 记录用户消息（含「指定组件」上下文，便于历史回放时重现 chips）
   const context = Array.isArray(b.context) ? b.context.filter((c) => c && c.id) : [];
   sess.messages.push({ role: 'user', ts: Date.now(), content: String(b.userText), context });
   saveSession(sess);
 
+  const sysPrompt = (b.systemPrompt != null ? String(b.systemPrompt) : (_agentConfig.systemPrompt || ''));
   // 支持客户端断开 -> 中断 agent
   const ac = new AbortController();
   res.on('close', () => ac.abort());
 
+  // 增量 checkpoint：每步把当前部分助手消息落盘，中断/重启也不丢
+  let liveIdx = -1;
+  const onCheckpoint = (m) => {
+    const withFlag = { ...m, _inprogress: true };
+    if (liveIdx >= 0 && sess.messages[liveIdx] && sess.messages[liveIdx]._inprogress) sess.messages[liveIdx] = withFlag;
+    else { sess.messages.push(withFlag); liveIdx = sess.messages.length - 1; }
+    try { saveSession(sess); } catch {}
+  };
+
   try {
     const { message } = await runAgent({
       uri: sess.uri, history: textHistory({ messages: sess.messages.slice(0, -1) }), userText: String(b.userText),
-      model, apiKey, baseUrl, providerType, context, parallelAgents: par,
-      onEvent: send, signal: ac.signal,
+      model, apiKey, baseUrl, providerType, context, parallelAgents: par, systemPrompt: sysPrompt,
+      onEvent: send, onCheckpoint, signal: ac.signal,
     });
-    sess.messages.push(message);
+    if (liveIdx >= 0) sess.messages[liveIdx] = message; else sess.messages.push(message);
     saveSession(sess);
   } catch (e) {
+    // 异常：把已 checkpoint 的部分定稿保存
+    if (liveIdx >= 0 && sess.messages[liveIdx]?._inprogress) { delete sess.messages[liveIdx]._inprogress; saveSession(sess); }
     send({ type: 'error', message: String(e && e.message || e) });
   }
   if (!res.writableEnded) res.end();
@@ -264,6 +279,14 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, parseAppState(textOf(st)));
     }
 
+    // 图层树（像 pen.dev 官方「图层」面板）：遍历全文档节点，输出 depth/id/type/name
+    if (req.method === 'GET' && pathname === '/api/tree') {
+      const uri = url.searchParams.get('uri') || '';
+      const fr = await callTool('execute', { uri, input: 'Get(document,(n,c)=>Print(JSON.stringify({d:c.depth,id:n.id,t:n.type,n:n.name})))' });
+      const nodes = [];
+      for (const l of printOf(fr).split(/\r?\n/)) { const s = l.trim(); if (!s) continue; try { nodes.push(JSON.parse(s)); } catch {} }
+      return json(res, 200, { nodes: nodes.slice(0, 1000) });
+    }
     if (req.method === 'GET' && pathname === '/api/state') {
       const uri = url.searchParams.get('uri') || ''; // searchParams 已解码，不能再 decodeURIComponent（路径含 % 时会误解码/抛错）
       const st = await callTool('get_app_state', {});

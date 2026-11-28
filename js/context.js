@@ -3,7 +3,10 @@ function renderCtx(){$('#ctxbar').innerHTML=ATTACHED.map((c,i)=>`<span class="ch
   $('#ctxbar').querySelectorAll('.x').forEach(x=>x.onclick=()=>{ATTACHED.splice(+x.dataset.i,1);renderCtx();});}
 function attach(o){if(!o||!o.id)return;if(ATTACHED.some(a=>a.id===o.id))return;ATTACHED.push({id:o.id,name:o.name,type:o.type});renderCtx();}
 async function attachSelected(){try{const j=await api('/api/selection');const sel=j.selected||[],comp=j.components||[];if(!sel.length&&!comp.length){log('pen.dev 无选中图层');return;}sel.forEach(attach);if(sel.length)log('已附加选中 '+sel.length+' 项');else log('无选中，可在右侧容器列表点 🎯 挑选');}catch(e){log('附加失败: '+e.message);}}
-/* ---------- 容器列表（保留，仅作为挂上下文的来源；并行编排面板已移除） ---------- */
-async function refresh(){try{const j=await api('/api/state?uri='+encodeURIComponent(uri()));FRAMES=j.frames||[];$('#fcount').textContent=FRAMES.length;renderFrames();}catch(e){log('刷新失败: '+e.message);}}
-function renderFrames(){const g=$('#frames');g.innerHTML=FRAMES.length?FRAMES.map(f=>`<div class="frow"><input type="checkbox" class="ck" data-id="${esc(f.id)}"><span class="nm">${esc(f.name)}</span><code>${esc(f.id)}</code><span class="att" data-att="${esc(f.id)}" data-nm="${esc(f.name)}" title="挂为上下文">🎯</span></div>`).join(''):'<small>（无顶层框）</small>';
-  g.querySelectorAll('[data-att]').forEach(a=>a.onclick=()=>{attach({id:a.dataset.att,name:a.dataset.nm,type:'frame'});log('已挂容器 '+a.dataset.nm);});}
+/* ---------- 图层树（像 pen.dev 官方「图层」面板；点 🎯 挂为上下文） ---------- */
+let TREES=[];
+const NODE_IC={frame:'🗂',text:'🅣',shape:'⬠',image:'🖼',group:'📁',ref:'🧩',variants:'🎛',path:'✒',svg:'🧬',icon:'★'};
+async function refresh(){try{const j=await api('/api/tree?uri='+encodeURIComponent(uri()));TREES=j.nodes||[];$('#fcount').textContent=TREES.length;renderTree();}catch(e){log('刷新失败: '+e.message);}}
+function renderTree(){const g=$('#frames');if(!TREES.length){g.innerHTML='<small>（无图层，画布为空）</small>';return;}
+  g.innerHTML=TREES.map(n=>`<div class="tnode" style="padding-left:${Math.max(0,(n.d-1))*14}px" title="${esc(n.t)} · ${esc(n.id)}"><span class="tic">${NODE_IC[n.t]||'▫'}</span><span class="tnm">${esc(n.n||'(未命名)')}</span><span class="att" data-att="${esc(n.id)}" data-nm="${esc(n.n||'')}" data-t="${esc(n.t)}" title="挂为上下文">🎯</span></div>`).join('');
+  g.querySelectorAll('[data-att]').forEach(a=>a.onclick=()=>{attach({id:a.dataset.att,name:a.dataset.nm,type:a.dataset.t});log('已挂图层 '+(a.dataset.nm||a.dataset.att));});}

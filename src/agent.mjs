@@ -190,9 +190,9 @@ export async function runTool(tc, uri) {
   }
 }
 
-// opts: { uri, history, userText, model, apiKey, baseUrl, providerType, context, parallelAgents, onEvent, signal, maxSteps }
+// opts: { uri, history, userText, model, apiKey, baseUrl, providerType, context, parallelAgents, systemPrompt, onEvent, onCheckpoint, signal, maxSteps }
 export async function runAgent(opts) {
-  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], parallelAgents = 1, onEvent = () => {}, signal, maxSteps = 28 } = opts;
+  const { uri, history = [], userText, model, apiKey, baseUrl, providerType = 'openai', context = [], parallelAgents = 1, systemPrompt = '', onEvent = () => {}, onCheckpoint = () => {}, signal, maxSteps = 28 } = opts;
   const [skill, tools] = await Promise.all([loadSkill(), getToolDefinitions()]);
   const ctxList = (context || []).filter((c) => c && c.id);
   const ctxPre = ctxList.length
@@ -203,8 +203,9 @@ export async function runAgent(opts) {
   const parPre = par > 1
     ? `【并行模式：本次请扇出 ${par} 个并行 agent。请立即调用 spawn_agents，config 数组给 ${par} 项；任务可拆就 divide-and-conquer，给每项不同 containerNodes 并写清各自子任务；若为方案对比则 separate versions 各出一版。不要只跑单路。】\n\n`
     : '';
+  const extraSys = systemPrompt ? '\n\n===== 用户自定义内置提示词（优先遵循）=====\n' + systemPrompt : '';
   const msgs = [
-    { role: 'system', content: SYSTEM + '\n\n===== pen.dev 技能文档 =====\n' + skill },
+    { role: 'system', content: SYSTEM + extraSys + '\n\n===== pen.dev 技能文档 =====\n' + skill },
     ...history.filter((m) => m.role === 'user' || m.role === 'assistant').map((m) => ({ role: m.role, content: String(m.content || '') })),
     { role: 'user', content: parPre + ctxPre + userText },
   ];
@@ -246,17 +247,20 @@ export async function runAgent(opts) {
     const imgs = [];
     for (const tc of resp.toolCalls) {
       if (signal?.aborted) break;
-      const call = { name: tc.name, args: tc.args, preview: '', ok: true };
+      const call = { name: tc.name, args: tc.args, preview: '', result: '', ok: true };
       group.calls.push(call);
       onEvent({ type: 'tool', name: tc.name, args: tc.args });
       let res;
       try { res = await runTool(tc, uri); } catch (e) { res = { content: 'TOOL ERROR: ' + (e.message || e), error: true }; }
-      call.preview = String(res.content).slice(0, 300);
+      call.result = String(res.content).slice(0, 8000);
+      call.preview = call.result.slice(0, 300);
       call.ok = !res.error;
       if (res.imgs?.length) imgs.push(...res.imgs);
-      onEvent({ type: 'tool_result', name: tc.name, preview: call.preview, ok: call.ok, images: res.imgs || [] });
+      onEvent({ type: 'tool_result', name: tc.name, preview: call.preview, detail: call.result, ok: call.ok, images: res.imgs || [] });
       msgs.push({ role: 'tool', tool_call_id: tc.id, content: String(res.content).slice(0, 4000) });
     }
+    // 增量 checkpoint：每步落盘，中断/重启也不丢
+    onCheckpoint({ role: 'assistant', model, ts: Date.now(), blocks, usage, elapsedMs: Date.now() - started, inprogress: true });
     if (imgs.length) msgs.push({ role: 'user', content: [{ type: 'text', text: '[画布实时截图，请据此自查并继续]' }, ...imgs.map((u) => ({ type: 'image_url', image_url: { url: u } }))] });
   }
 

@@ -22,12 +22,15 @@ async function loadConfig(){try{const j=await api('/api/config');
   fillMcpForm(j.mcp||{});
   // 全局默认并行数
   G_PAR=Math.max(1,Math.min(6,parseInt((j.agent&&j.agent.parallelAgents)||1,10)||1));$('#g_par').value=G_PAR;
+  $('#g_sys').value=(j.agent&&j.agent.systemPrompt)||'';
   if(!CURRENT)$('#parN').value=G_PAR;
 }catch(e){log('配置加载失败: '+e.message);$('#m_provider').innerHTML=DEF_PROVIDERS.map(p=>`<option value="${esc(p.type)}">${esc(p.label)}</option>`).join('');loadModel();}}
 function getPar(){return Math.max(1,Math.min(6,parseInt($('#parN').value,10)||1));}
-function saveAgentDefault(){const n=Math.max(1,Math.min(6,parseInt($('#g_par').value,10)||1));G_PAR=n;api('/api/config',{agent:{parallelAgents:n}}).then(()=>log('默认并行 Agent 数已设为 '+n)).catch(e=>log('保存默认并行数失败: '+e.message));}
+function saveAgentDefault(){const n=Math.max(1,Math.min(6,parseInt($('#g_par').value,10)||1));G_PAR=n;api('/api/config',{agent:{parallelAgents:n,systemPrompt:$('#g_sys').value}}).then(()=>log('默认并行 Agent 数已设为 '+n)).catch(e=>log('保存默认并行数失败: '+e.message));}
+let _sysTimer=null;
+function saveSystemPrompt(){clearTimeout(_sysTimer);_sysTimer=setTimeout(()=>{api('/api/config',{agent:{parallelAgents:G_PAR,systemPrompt:$('#g_sys').value}}).then(()=>log('内置提示词已保存')).catch(e=>log('保存内置提示词失败: '+e.message));},600);}
 function openCfg(tab){$('#cfgModal').style.display='flex';switchTab(tab||'model');}
 function closeCfg(){$('#cfgModal').style.display='none';}
-function switchTab(t){$$('#cfgModal .tab').forEach(el=>el.classList.toggle('on',el.dataset.tab===t));$('#tab-model').style.display=t==='model'?'':'none';$('#tab-mcp').style.display=t==='mcp'?'':'none';}
-async function saveAll(){saveModel();try{const j=await api('/api/config',{mcp:readMcpForm(),model:cfg(),agent:{parallelAgents:Math.max(1,Math.min(6,parseInt($('#g_par').value,10)||1))}});G_PAR=+$('#g_par').value||1;log('配置已持久化到 .data/config.json（'+(j.mcp.transport||'stdio')+' · '+(j.model&&j.model.model||'模型未填')+' · 并行'+G_PAR+'）');}catch(e){log('保存失败: '+e.message);}}
+function switchTab(t){$$('#cfgModal .tab').forEach(el=>el.classList.toggle('on',el.dataset.tab===t));$$('#cfgModal [id^="tab-"]').forEach(el=>{el.style.display=(el.id==='tab-'+t)?'':'none';});}
+async function saveAll(){saveModel();try{const j=await api('/api/config',{mcp:readMcpForm(),model:cfg(),agent:{parallelAgents:Math.max(1,Math.min(6,parseInt($('#g_par').value,10)||1)),systemPrompt:$('#g_sys').value}});G_PAR=+$('#g_par').value||1;log('配置已持久化到 .data/config.json（'+(j.mcp.transport||'stdio')+' · '+(j.model&&j.model.model||'模型未填')+' · 并行'+G_PAR+'）');}catch(e){log('保存失败: '+e.message);}}
 async function testMcp(){try{$('#mcpStat').textContent='测试中…';const j=await api('/api/selection');$('#mcpStat').textContent=`✅ 选中 ${(j.selected||[]).length} / 组件 ${(j.components||[]).length}`;log('MCP 连接正常');}catch(e){$('#mcpStat').textContent='❌ '+e.message;log('MCP 连接失败: '+e.message);}}
