@@ -19,6 +19,12 @@ $('#parN').onchange=async()=>{const n=getPar();if(CURRENT){try{await api('/api/s
 $('#g_par').onchange=saveAgentDefault;
 // 内置提示词（防抖自动保存）
 $('#g_sys').addEventListener('input',saveSystemPrompt);
+// 会话级模型切换：改后下一条消息热应用（有会话则 PATCH）
+$('#modelSel').onchange=async()=>{const m=$('#modelSel').value;if(CURRENT){try{await api('/api/sessions/'+CURRENT,{model:m},'PATCH');log('本会话模型 → '+m+'（下一条消息热应用）');}catch(e){log('保存会话模型失败: '+e.message);}}else{log('模型 → '+m+'（新会话首条消息生效）');}};
+// 模型库：获取 / 保存 / 清空
+$('#fetchModels').onclick=fetchModelList;$('#saveModels').onclick=saveModels;$('#clearModels').onclick=clearModels;
+// 改了默认模型名，刷新切换器
+$('#m_model').addEventListener('change',renderModelSel);
 
 /* 初始化（唯一一处） */
 loadConfig();loadSessions();loadDocuments();refresh();newSession();

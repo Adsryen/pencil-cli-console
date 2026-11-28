@@ -7,3 +7,5 @@ let PRESETVALS={};       // MCP 预设值映射（id -> 表单值），来自 /a
 let DOCS=[];             // 当前打开的 .pen 文档列表，来自 /api/documents
 let DOCS_MANUAL=false;   // true = 手动输入 URI 模式；false = 文档下拉模式
 let G_PAR=1;             // 全局默认并行 agent 数（来自 /api/config agent.parallelAgents）
+let ADDED_MODELS=[];     // 可选模型库 [{provider,base,model}]
+let ALL_MODELS=[];       // 最近一次「获取模型列表」的结果（模型 id 字符串数组）

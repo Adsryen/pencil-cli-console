@@ -40,6 +40,9 @@
         <label class="parctl" title="本会话并行 agent 数（改后下一条消息即热应用）">并行
           <select id="parN"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
         </label>
+        <label class="parctl" title="本会话使用的模型（从可选模型库切换，热应用）">模型
+          <select id="modelSel"></select>
+        </label>
         <div style="flex:1"></div>
         <button id="stop" class="ghost" style="display:none">⏹ 停止</button>
         <button id="send">发送 ➤</button>
@@ -62,6 +65,11 @@
     <div class="field"><label>Base URL</label><input id="m_base" placeholder="https://你的中转站/v1"></div>
     <div class="row"><div class="field" style="flex:1"><label>API Key</label><input id="m_key" type="password" placeholder="sk-..."></div>
     <div class="field" style="flex:1"><label>模型名</label><input id="m_model" placeholder="claude-... / gpt-4o / deepseek-chat"></div></div>
+    <div class="field"><button class="sec" id="fetchModels">获取模型列表</button> <span id="fmStat" class="hint"></span></div>
+    <div class="field"><label>可选模型库（勾选后「保存所选」，即可在会话底部切换）</label>
+      <div id="modelList" class="modelList"></div>
+      <div class="row" style="margin-top:6px"><button class="sec mini" id="saveModels">保存所选</button><button class="ghost mini" id="clearModels">清空</button></div>
+    </div>
     <div class="hint">填写后自动保存到本机 .data/config.json（已 gitignore）；含 Key 明文存于该本地文件，服务仅监听 127.0.0.1。不想落盘 Key 可留空、仅靠浏览器 localStorage。</div>
   </div>
 

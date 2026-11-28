@@ -102,3 +102,22 @@ export async function callModel(type, opts) {
   const p = PROVIDERS[type] || PROVIDERS.openai;
   return p.call(opts);
 }
+
+// 拉取供应商的模型列表（GET {base}/models）。OpenAI 用 Bearer，Anthropic 用 x-api-key。
+function modelsUrl(provider, base) {
+  let b = (base || '').replace(/\/+$/, '');
+  if (/\/models$/.test(b)) return b;
+  if (!/\/v\d/.test(b)) b += '/v1';
+  return b + '/models';
+}
+export async function fetchModels(provider, base, key) {
+  const url = modelsUrl(provider, base);
+  const headers = provider === 'anthropic'
+    ? { 'x-api-key': key, 'anthropic-version': '2023-06-01' }
+    : { 'Authorization': 'Bearer ' + key };
+  const r = await fetch(url, { headers });
+  if (!r.ok) throw new Error('获取模型列表失败 HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  const j = await r.json();
+  const arr = j.data || j.models || [];
+  return arr.map((m) => (typeof m === 'string' ? m : (m.id || m.name))).filter(Boolean).sort((a, b) => a.localeCompare(b));
+}

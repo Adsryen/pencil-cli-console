@@ -2,17 +2,18 @@
 function cfg(){return{provider:$('#m_provider').value||'openai',base:$('#m_base').value.trim(),key:$('#m_key').value.trim(),model:$('#m_model').value.trim()};}
 async function sendChat(){
   const text=$('#input').value.trim();if(!text)return;
-  const c=cfg();if(!c.base||!c.key||!c.model){openCfg('model');log('请先在「设置 · 模型供应商」填写 Base URL / API Key / 模型名');return;}
+  const c=cfg();const model=getSelModel()||c.model;
+  if(!c.base||!c.key||!model){openCfg('model');log('请先在「设置 · 模型供应商」填写 Base URL / API Key / 模型');return;}
   $('#input').value='';saveModel();
   if($('#thread').querySelector('.empty'))$('#thread').innerHTML='';
   const ctx=[...ATTACHED];
   $('#thread').appendChild(renderUser({content:text,context:ctx}));
-  const live={role:'assistant',model:c.model,blocks:[],usage:{input:0,output:0,cacheRead:0,total:0,rounds:0,context:0},elapsedMs:0,thinking:false};
+  const live={role:'assistant',model,blocks:[],usage:{input:0,output:0,cacheRead:0,total:0,rounds:0,context:0},elapsedMs:0,thinking:false};
   const node=renderAssistant(live);$('#thread').appendChild(node);
   setUsage(live.usage,0);$('#send').disabled=true;$('#stop').style.display='';ATTACHED=[];renderCtx();
   scrollThread(true);
   CTRL=new AbortController();
-  const body={uri:uri(),sessionId:CURRENT,userText:text,model:c.model,apiKey:c.key,baseUrl:c.base,providerType:c.provider,context:ctx,parallelAgents:getPar()};
+  const body={uri:uri(),sessionId:CURRENT,userText:text,model,apiKey:c.key,baseUrl:c.base,providerType:c.provider,context:ctx,parallelAgents:getPar()};
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:CTRL.signal});
     if(!r.ok||!r.body){let e={error:'HTTP '+r.status};try{e=await r.json();}catch{}live.error=e.error||('HTTP '+r.status);}

@@ -787,6 +787,694 @@
       "height": 1120,
       "fill": "#0f1115",
       "layout": "vertical"
+    },
+    {
+      "type": "frame",
+      "id": "PkDC8",
+      "x": 6480,
+      "y": 0,
+      "name": "图层上下文与日志 · 功能细节",
+      "clip": true,
+      "width": 1320,
+      "fill": "#0f1115",
+      "layout": "vertical",
+      "gap": 24,
+      "padding": 32,
+      "children": [
+        {
+          "type": "text",
+          "id": "GN3zO",
+          "name": "细节页标题",
+          "fill": "#e8ebf0",
+          "textGrowth": "fixed-width",
+          "width": "fill_container",
+          "content": "图层树 / 附加上下文 / 日志",
+          "fontFamily": "Noto Sans SC",
+          "fontSize": 26,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "text",
+          "id": "sG1CL",
+          "name": "状态说明",
+          "fill": "#98a2b3",
+          "textGrowth": "fixed-width",
+          "width": "fill_container",
+          "content": "依据 context.js 复现 · 以下图层名称与日志为示例数据，不代表实时连接状态",
+          "fontFamily": "Noto Sans SC",
+          "fontSize": 13,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "frame",
+          "id": "Z9Q9m",
+          "name": "功能状态并列",
+          "width": "fill_container",
+          "gap": 25,
+          "children": [
+            {
+              "type": "frame",
+              "id": "gRipL",
+              "name": "图层树 · 已加载与悬停",
+              "width": "fill_container",
+              "fill": "#12151b",
+              "cornerRadius": 8,
+              "layout": "vertical",
+              "gap": 18,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "lPxA2",
+                  "name": "图层状态编号",
+                  "fill": "#e8ebf0",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "01  图层树 · 已加载",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 18,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "KPxhu",
+                  "name": "图层树标题",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "图层树                                      8",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "zENvv",
+                  "name": "图层行 0",
+                  "width": "fill_container",
+                  "fill": "#12151b",
+                  "gap": 6,
+                  "padding": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "k1sP0",
+                      "name": "图层名 0",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "🗂  控制台主界面",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "w2ga7",
+                      "name": "附加图层 0",
+                      "fill": "#e8ebf0",
+                      "content": "🎯",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RPinm",
+                  "name": "图层行 1",
+                  "width": "fill_container",
+                  "fill": "#12151b",
+                  "gap": 6,
+                  "padding": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "s02Xh",
+                      "name": "图层名 1",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "    🗂  顶部工具栏",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Yck6Q",
+                      "name": "附加图层 1",
+                      "fill": "#e8ebf0",
+                      "content": "🎯",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OFAUh",
+                  "name": "图层行 2",
+                  "width": "fill_container",
+                  "fill": "#12151b",
+                  "gap": 6,
+                  "padding": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z50sHW",
+                      "name": "图层名 2",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "        🅣  品牌名称",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gp3KM",
+                      "name": "附加图层 2",
+                      "fill": "#e8ebf0",
+                      "content": "🎯",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ewtxW",
+                  "name": "图层行 3",
+                  "width": "fill_container",
+                  "fill": "#20252e",
+                  "gap": 6,
+                  "padding": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SXhSP",
+                      "name": "图层名 3",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "    🗂  对话与消息输入区",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "X1zsqY",
+                      "name": "附加图层 3",
+                      "fill": "#e8ebf0",
+                      "content": "🎯",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dAmU2",
+                  "name": "图层行 4",
+                  "width": "fill_container",
+                  "fill": "#12151b",
+                  "gap": 6,
+                  "padding": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pDIFm",
+                      "name": "图层名 4",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "        🗂  消息列表",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "d1SOeb",
+                      "name": "附加图层 4",
+                      "fill": "#e8ebf0",
+                      "content": "🎯",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "c2JkGI",
+                  "name": "图层行 5",
+                  "width": "fill_container",
+                  "fill": "#12151b",
+                  "gap": 6,
+                  "padding": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "w6zZ7",
+                      "name": "图层名 5",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "        🗂  输入区",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "GiHqA",
+                      "name": "附加图层 5",
+                      "fill": "#e8ebf0",
+                      "content": "🎯",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KKQ7O",
+                  "name": "图层行 6",
+                  "width": "fill_container",
+                  "fill": "#12151b",
+                  "gap": 6,
+                  "padding": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Ct2Bg",
+                      "name": "图层名 6",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "    🗂  历史会话侧栏",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FNHvs",
+                      "name": "附加图层 6",
+                      "fill": "#e8ebf0",
+                      "content": "🎯",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Vj0qN",
+                  "name": "图层行 7",
+                  "width": "fill_container",
+                  "fill": "#12151b",
+                  "gap": 6,
+                  "padding": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FTnfd",
+                      "name": "图层名 7",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "    🗂  容器列表与日志侧栏",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "N2S2w",
+                      "name": "附加图层 7",
+                      "fill": "#e8ebf0",
+                      "content": "🎯",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "t7jzds",
+                  "name": "悬停提示",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "frame · xPk0Z",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "Xgeab",
+                  "name": "图层交互说明",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "点击 🎯 将该图层挂为上下文。\n层级按深度缩进；源码没有展开 / 折叠控件。\n悬停行显示节点类型与 ID。",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "JJ5OK",
+              "name": "附加上下文 · 多选与移除",
+              "width": "fill_container",
+              "fill": "#12151b",
+              "cornerRadius": 8,
+              "layout": "vertical",
+              "gap": 18,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "irRcI",
+                  "name": "上下文状态编号",
+                  "fill": "#e8ebf0",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "02  已附加上下文",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 18,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "XQwas",
+                  "name": "附加选中按钮",
+                  "fill": "#242a35",
+                  "cornerRadius": 8,
+                  "padding": [
+                    7,
+                    13
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z2Q4Kt",
+                      "name": "附加按钮标签",
+                      "fill": "#e8ebf0",
+                      "content": "🎯 附加选中",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Ubzza",
+                  "name": "上下文区域标题",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "输入区 · 已附加 2 项",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "l3S6Gm",
+                  "name": "上下文标签 顶部工具栏",
+                  "fill": "#20252e",
+                  "cornerRadius": 20,
+                  "gap": 8,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "bSwPy",
+                      "name": "标签文字 顶部工具栏",
+                      "fill": "#e8ebf0",
+                      "content": "🎯 顶部工具栏   ✕",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qp2b4",
+                  "name": "上下文标签 对话与消息输入区",
+                  "fill": "#20252e",
+                  "cornerRadius": 20,
+                  "gap": 8,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CrOi0",
+                      "name": "标签文字 对话与消息输入区",
+                      "fill": "#e8ebf0",
+                      "content": "🎯 对话与消息输入区   ✕",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iyRoT",
+                  "name": "带上下文的输入框",
+                  "width": "fill_container",
+                  "height": 118,
+                  "fill": "#12151b",
+                  "cornerRadius": 8,
+                  "stroke": "#3f6fe0",
+                  "strokeWidth": 1,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "c5DLQu",
+                      "name": "示例输入内容",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "请调整这两个区域的间距，保持现有配色。",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "YYw8h",
+                  "name": "上下文行为说明",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "• 点击标签 ✕ 可移除对应上下文\n• 同一节点不会重复添加\n• 没有附加项时，标签栏隐藏\n• 附加选中读取 pen.dev 当前选择",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "Kgh6W",
+                  "name": "无选中状态",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "无选中时不弹出对话框，反馈写入右侧日志。",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "O4Fjs8",
+              "name": "日志 · 成功空态与异常",
+              "width": "fill_container",
+              "fill": "#12151b",
+              "cornerRadius": 8,
+              "layout": "vertical",
+              "gap": 18,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "C6CxN",
+                  "name": "日志状态编号",
+                  "fill": "#e8ebf0",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "03  日志与边界状态",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 18,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "Zc2GK",
+                  "name": "日志标题",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "日志",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "cyWnj",
+                  "name": "日志记录示例",
+                  "width": "fill_container",
+                  "fill": "#171a21",
+                  "cornerRadius": 8,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GLyQJ",
+                      "name": "[14:32:08] 已附加选中 2 项",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "[14:32:08] 已附加选中 2 项",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VGSci",
+                      "name": "[14:32:15] 已挂图层 顶部工具栏",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "[14:32:15] 已挂图层 顶部工具栏",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "e7oX8",
+                      "name": "[14:33:02] pen.dev 无选中图层",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "[14:33:02] pen.dev 无选中图层",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "U65O4",
+                      "name": "[14:33:10] 附加失败: Failed to fetch",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "[14:33:10] 附加失败: Failed to fetch",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Z65AV8",
+                      "name": "[14:33:20] 刷新失败: Failed to fetch",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "[14:33:20] 刷新失败: Failed to fetch",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "urPTl",
+                  "name": "空图层标题",
+                  "fill": "#e8ebf0",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "图层树 · 空画布",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "b2gam",
+                  "name": "图层树空态",
+                  "width": "fill_container",
+                  "fill": "#171a21",
+                  "cornerRadius": 8,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Otfgp",
+                      "name": "无图层提示",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "（无图层，画布为空）",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "JpFub",
+                  "name": "刷新行为说明",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "刷新容器重新请求当前文档的图层树；失败时追加日志。\n\n有组件但无选中项时，提示：\n“无选中，可在右侧容器列表点 🎯 挑选”",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "fileToken": "0f2e4d2e-5f2a-4e90-aa43-d28a822205de"

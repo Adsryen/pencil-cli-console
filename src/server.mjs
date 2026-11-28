@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { callTool, textOf, imagesOf, printOf, getMcpConfig, setMcpConfig, MCP_PRESETS, defaultMcpConfig } from './mcp.mjs';
 import { runAgent, loadSkill } from './agent.mjs';
-import { providerList } from './providers.mjs';
+import { providerList, fetchModels } from './providers.mjs';
 import { listSessions, getSession, createSession, saveSession, deleteSession, textHistory } from './store.mjs';
 
 const HOST = '127.0.0.1';
@@ -21,14 +21,16 @@ const MAX_BODY = 4 * 1024 * 1024;
 const CFG_FILE = path.join(process.env.PEN_DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.data'), 'config.json');
 let _modelConfig = {};
 let _agentConfig = { parallelAgents: 1, systemPrompt: '' };
+let _modelsConfig = { added: [] }; // 可选模型库：[{provider, base, model}]
 function loadConfig() {
-  try { const doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); if (doc.mcp) setMcpConfig(doc.mcp); _modelConfig = doc.model || {}; if (doc.agent) _agentConfig = { ..._agentConfig, ...doc.agent }; } catch { /* 用默认 */ }
+  try { const doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); if (doc.mcp) setMcpConfig(doc.mcp); _modelConfig = doc.model || {}; if (doc.agent) _agentConfig = { ..._agentConfig, ...doc.agent }; if (doc.models) _modelsConfig = { ..._modelsConfig, ...doc.models }; } catch { /* 用默认 */ }
 }
 function saveConfig(patch) {
   let doc = {}; try { doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); } catch {}
   if (patch.mcp !== undefined) doc.mcp = patch.mcp;
   if (patch.model !== undefined) doc.model = patch.model;
   if (patch.agent !== undefined) doc.agent = patch.agent;
+  if (patch.models !== undefined) doc.models = patch.models;
   fs.mkdirSync(path.dirname(CFG_FILE), { recursive: true });
   fs.writeFileSync(CFG_FILE, JSON.stringify(doc, null, 2));
   return doc;
@@ -253,15 +255,15 @@ const server = http.createServer(async (req, res) => {
         const id = seg[2];
         if (req.method === 'GET') { const s = getSession(id); return s ? json(res, 200, s) : json(res, 404, { error: 'not found' }); }
         if (req.method === 'DELETE') { return json(res, 200, { ok: deleteSession(id) }); }
-        if (req.method === 'PATCH') { const b = await readBody(req); const s = getSession(id); if (!s) return json(res, 404, { error: 'not found' }); if (b.title) s.title = b.title; if (b.uri) s.uri = b.uri; if (b.parallelAgents !== undefined) s.parallelAgents = Math.max(1, Math.min(6, parseInt(b.parallelAgents, 10) || 1)); return json(res, 200, saveSession(s)); }
+        if (req.method === 'PATCH') { const b = await readBody(req); const s = getSession(id); if (!s) return json(res, 404, { error: 'not found' }); if (b.title) s.title = b.title; if (b.uri) s.uri = b.uri; if (b.model) s.model = String(b.model); if (b.parallelAgents !== undefined) s.parallelAgents = Math.max(1, Math.min(6, parseInt(b.parallelAgents, 10) || 1)); return json(res, 200, saveSession(s)); }
       }
     }
 
-    // 配置：MCP 服务器 + 模型供应商 + agent 默认（服务端持久化到 .data/config.json）
+    // 配置：MCP 服务器 + 模型供应商 + agent 默认 + 可选模型库（服务端持久化到 .data/config.json）
     if (req.method === 'GET' && pathname === '/api/config') {
       const presetValues = {};
       for (const p of MCP_PRESETS) { try { presetValues[p.id] = p.make(); } catch {} }
-      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig, agent: _agentConfig, presets: MCP_PRESETS.map((p) => ({ id: p.id, label: p.label })), presetValues, providers: providerList() });
+      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig, agent: _agentConfig, models: _modelsConfig, presets: MCP_PRESETS.map((p) => ({ id: p.id, label: p.label })), presetValues, providers: providerList() });
     }
     if (req.method === 'POST' && pathname === '/api/config') {
       const b = await readBody(req);
@@ -269,8 +271,19 @@ const server = http.createServer(async (req, res) => {
       if (b.mcp) setMcpConfig(b.mcp);
       if (b.model) _modelConfig = b.model;
       if (b.agent) _agentConfig = { ..._agentConfig, ...b.agent };
-      saveConfig({ mcp: b.mcp ? getMcpConfig() : undefined, model: b.model ? _modelConfig : undefined, agent: b.agent ? _agentConfig : undefined });
-      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig, agent: _agentConfig });
+      if (b.models) _modelsConfig = { ..._modelsConfig, ...b.models };
+      saveConfig({ mcp: b.mcp ? getMcpConfig() : undefined, model: b.model ? _modelConfig : undefined, agent: b.agent ? _agentConfig : undefined, models: b.models ? _modelsConfig : undefined });
+      return json(res, 200, { mcp: getMcpConfig(), model: _modelConfig, agent: _agentConfig, models: _modelsConfig });
+    }
+
+    // 拉取供应商模型列表（代理到中转站 /models，用请求带的或已存的 base/key/provider）
+    if (req.method === 'GET' && pathname === '/api/models') {
+      const provider = url.searchParams.get('provider') || _modelConfig.provider || 'openai';
+      const base = url.searchParams.get('base') || _modelConfig.base || '';
+      const key = url.searchParams.get('key') || _modelConfig.key || '';
+      if (!base || !key) return json(res, 400, { error: '需要 base 与 key 才能获取模型列表' });
+      try { return json(res, 200, { models: await fetchModels(provider, base, key) }); }
+      catch (e) { return json(res, 502, { error: String(e && e.message || e) }); }
     }
 
     // 「指定组件」数据源：当前选中节点 + 可复用组件

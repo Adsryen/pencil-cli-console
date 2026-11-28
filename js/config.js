@@ -23,9 +23,43 @@ async function loadConfig(){try{const j=await api('/api/config');
   // 全局默认并行数
   G_PAR=Math.max(1,Math.min(6,parseInt((j.agent&&j.agent.parallelAgents)||1,10)||1));$('#g_par').value=G_PAR;
   $('#g_sys').value=(j.agent&&j.agent.systemPrompt)||'';
+  ADDED_MODELS=(j.models&&j.models.added)||[];renderModelList();renderModelSel();
   if(!CURRENT)$('#parN').value=G_PAR;
 }catch(e){log('配置加载失败: '+e.message);$('#m_provider').innerHTML=DEF_PROVIDERS.map(p=>`<option value="${esc(p.type)}">${esc(p.label)}</option>`).join('');loadModel();}}
 function getPar(){return Math.max(1,Math.min(6,parseInt($('#parN').value,10)||1));}
+function getSelModel(){return $('#modelSel')?$('#modelSel').value:'';}
+
+// 拉取中转站模型列表（用当前表单的 provider/base/key）
+async function fetchModelList(){try{
+  const provider=$('#m_provider').value||'openai',base=$('#m_base').value.trim(),key=$('#m_key').value.trim();
+  if(!base||!key){$('#fmStat').textContent='请先填 Base URL 与 Key';return;}
+  $('#fmStat').textContent='获取中…';
+  const q='?provider='+encodeURIComponent(provider)+'&base='+encodeURIComponent(base)+'&key='+encodeURIComponent(key);
+  const j=await api('/api/models'+q);
+  ALL_MODELS=j.models||[];$('#fmStat').textContent='✅ '+ALL_MODELS.length+' 个模型';renderModelList();
+}catch(e){$('#fmStat').textContent='❌ '+e.message;log('获取模型列表失败: '+e.message);}}
+
+// 可选模型库勾选列表（来自 ALL_MODELS；未拉取则显示已添加项）
+function renderModelList(){const g=$('#modelList');if(!g)return;const list=ALL_MODELS.length?ALL_MODELS:ADDED_MODELS.map(m=>m.model);
+  if(!list.length){g.innerHTML='<small>（点「获取模型列表」加载，或已添加：'+ADDED_MODELS.length+'）</small>';return;}
+  const addedSet=new Set(ADDED_MODELS.map(m=>m.model));
+  g.innerHTML=list.map(id=>`<label class="mrow"><input type="checkbox" class="mck" value="${esc(id)}" ${addedSet.has(id)?'checked':''}> ${esc(id)}</label>`).join('');}
+
+// 会话底部模型切换器
+function renderModelSel(){const sel=$('#modelSel');if(!sel)return;const cur=sel.value;
+  let opts=ADDED_MODELS.map(m=>m.model);
+  const global=$('#m_model').value.trim();
+  if(global&&!opts.includes(global))opts.unshift(global);
+  sel.innerHTML=opts.length?opts.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join(''):'<option value="">（未配置）</option>';
+  if(cur&&opts.includes(cur))sel.value=cur;}
+
+// 保存勾选为可选模型库
+async function saveModels(){const ck=[...document.querySelectorAll('.mck:checked')].map(c=>c.value);
+  const provider=$('#m_provider').value||'openai',base=$('#m_base').value.trim();
+  ADDED_MODELS=ck.map(model=>({provider,base,model}));
+  try{await api('/api/config',{models:{added:ADDED_MODELS}});renderModelSel();log('可选模型库已保存 '+ck.length+' 个');}catch(e){log('保存模型库失败: '+e.message);}}
+async function clearModels(){ADDED_MODELS=[];try{await api('/api/config',{models:{added:[]}});}catch(e){log('清空失败: '+e.message);}document.querySelectorAll('.mck').forEach(c=>c.checked=false);renderModelSel();log('可选模型库已清空');}
+
 function saveAgentDefault(){const n=Math.max(1,Math.min(6,parseInt($('#g_par').value,10)||1));G_PAR=n;api('/api/config',{agent:{parallelAgents:n,systemPrompt:$('#g_sys').value}}).then(()=>log('默认并行 Agent 数已设为 '+n)).catch(e=>log('保存默认并行数失败: '+e.message));}
 let _sysTimer=null;
 function saveSystemPrompt(){clearTimeout(_sysTimer);_sysTimer=setTimeout(()=>{api('/api/config',{agent:{parallelAgents:G_PAR,systemPrompt:$('#g_sys').value}}).then(()=>log('内置提示词已保存')).catch(e=>log('保存内置提示词失败: '+e.message));},600);}
