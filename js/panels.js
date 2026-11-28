@@ -10,6 +10,9 @@ async function loadTree() {
   try {
     const j = await api('/api/tree?uri=' + encodeURIComponent(uri()));
     TREES = j.nodes || [];
+    // 默认收拢：把所有"有子节点"的层放进 collapsed，初始只显示顶层画板，点 ▸ 再展开
+    collapsed = new Set();
+    for (let i = 0; i < TREES.length; i++) { if (i + 1 < TREES.length && TREES[i + 1].d > TREES[i].d) collapsed.add(TREES[i].id); }
     const boards = TREES.filter(n => n.d === 0).length;
     const sub = $('#treeSub'); if (sub) sub.textContent = (docName() || '当前文档') + ' · ' + boards + ' 个画板';
     renderTree();
