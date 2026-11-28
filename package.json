@@ -1,0 +1,14 @@
+{
+  "name": "pencil-cli-console",
+  "version": "0.1.0",
+  "description": "Local web console for chatting with pen.dev design agents via your own OpenAI-compatible relay and orchestrating multiple parallel pen.dev agents.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {}
+}

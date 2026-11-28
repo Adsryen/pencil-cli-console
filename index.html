@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pencil-cli-console</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f26;--line:#2a2f3a;--txt:#e6e8ec;--sub:#9aa3b2;--acc:#4f8cff;--ok:#3fb96b;--warn:#e0a33a;--err:#e06c6c}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:15px;margin:0;font-weight:600}
+header .uri{flex:1;min-width:240px}
+input,textarea,select{background:#0f1114;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit;width:100%}
+textarea{resize:vertical;min-height:52px}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 13px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:#2a2f3a}button:disabled{opacity:.5;cursor:not-allowed}
+main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:14px;padding:14px 18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:12px;margin:0 0 9px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px}
+label{display:block;color:var(--sub);font-size:12px;margin:7px 0 3px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+small{color:var(--sub)}
+.note{background:#12161b;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:9px 11px;color:var(--sub);font-size:13px;margin-bottom:12px}
+#thread{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:9px;padding-right:4px}
+.msg{border-radius:9px;padding:9px 11px;white-space:pre-wrap;word-break:break-word;max-width:94%}
+.msg.user{background:#243049;align-self:flex-end}
+.msg.assistant{background:#1a2029;align-self:flex-start;border:1px solid var(--line)}
+.tool{align-self:flex-start;background:#12161b;border:1px dashed var(--line);border-radius:8px;padding:6px 9px;font:12px ui-monospace,Consolas,monospace;color:var(--sub);max-width:94%}
+.tool b{color:var(--acc)}
+.tool .prev{margin-top:3px;color:#7f8896;white-space:pre-wrap;word-break:break-word}
+.thinking{color:var(--warn)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-right:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+.flist{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;margin-top:6px}
+.flist label{display:flex;align-items:center;gap:8px;margin:0;color:var(--txt);font-size:13px;padding:3px 6px;border-radius:6px}
+.flist label:hover{background:#15181d}
+.flist input{width:auto}
+.flist code{color:var(--sub);font-size:11px}
+#log{font:12px/1.45 ui-monospace,Consolas,monospace;background:#0f1114;border:1px solid var(--line);border-radius:6px;padding:7px;max-height:150px;overflow:auto;white-space:pre-wrap;color:var(--sub)}
+.sess{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:7px;padding:6px 9px;margin-bottom:6px;background:#15181d;font-size:13px}
+.sess .id{color:var(--acc);font-weight:600}
+</style></head><body>
+<header>
+  <h1>🎨 pencil-cli-console</h1>
+  <div class="uri"><input id="uri" placeholder="file:///.../design.pen 留空=当前打开文档" value=""></div>
+  <button id="refresh">刷新容器列表</button>
+</header>
+<div style="padding:12px 18px 0"><div class="note">画布预览请打开 <b>pen.dev 官方桌面 App</b>；本控制台只负责<b>对话</b>与<b>并行 / 多进程编排</b>，不渲染画布。agent 的每一步都在官方 App 里实时可见。</div></div>
+<main>
+  <!-- 左：对话（方案 B） -->
+  <section>
+    <div class="card"><h2>模型配置 · 直连中转站（与 pen.dev 无关）</h2>
+      <div class="row"><div><label>Base URL</label><input id="m_base" placeholder="https://你的中转站/v1"></div>
+      <div style="max-width:96px"><label>类型</label><select id="m_type"><option value="openai">OpenAI</option></select></div></div>
+      <div class="row"><div><label>API Key</label><input id="m_key" type="password" placeholder="sk-..."></div>
+      <div><label>模型名</label><input id="m_model" placeholder="claude-... / gpt-4o / deepseek-chat"></div></div>
+      <small>Key 仅存本机浏览器 localStorage，随请求发到你本机的控制台服务再转发中转站，不落盘。</small>
+    </div>
+    <div class="card"><h2>对话</h2>
+      <div id="thread"></div>
+      <textarea id="input" placeholder="让 agent 画 / 改点什么…（Ctrl+Enter 发送）" style="margin-top:8px"></textarea>
+      <div class="row" style="margin-top:6px"><button id="send">发送</button><button class="sec" id="clear">清空对话</button></div>
+    </div>
+  </section>
+
+  <!-- 右：并行 / 多进程控制 -->
+  <section>
+    <div class="card"><h2>并行 / 多进程编排（扇出内置 agent，不受套餐并发锁）</h2>
+      <div class="row"><div><label>路数 N</label><input id="n" type="number" value="3" min="1" max="12"></div>
+      <div><label>容器来源</label><select id="src"><option value="auto">自动新建 N 个框</option><option value="sel">用下方勾选的框</option></select></div></div>
+      <label>每路任务（{i} 替换为路号）</label>
+      <textarea id="tmpl">在框里画一个圆角按钮，居中，标注 BTN{i}，简单快速。</textarea>
+      <div class="row" style="margin-top:8px"><button id="launch">🚀 发起并行</button><button class="sec" id="mkframes">仅建框</button></div>
+      <small id="spawnstat"></small>
+    </div>
+    <div class="card"><h2>运行中的会话 / 进程 <small id="sesscount"></small></h2><div id="sessions"></div></div>
+    <div class="card"><h2>容器列表 <small id="fcount"></small>（勾选可作并行容器）</h2><div class="flist" id="frames"></div></div>
+    <div class="card"><h2>日志</h2><div id="log"></div></div>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const uri=()=>$('#uri').value.trim();
+function log(m){$('#log').textContent=`[${new Date().toLocaleTimeString()}] ${m}\n`+$('#log').textContent;}
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(j.error)throw new Error(j.error);return j;}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+let FRAMES=[];
+
+// ---------- 容器列表（纯文本，无图片） ----------
+async function refresh(){try{const j=await api('/api/state?uri='+encodeURIComponent(uri()));FRAMES=j.frames;$('#fcount').textContent=`(${FRAMES.length})`;renderFrames();log(`容器 ${FRAMES.length} 个`);}catch(e){log('刷新失败: '+e.message);}}
+function renderFrames(){const g=$('#frames');if(!FRAMES.length){g.innerHTML='<small>（无顶层框，可“仅建框”或在 pen.dev 里新建）</small>';return;}g.innerHTML=FRAMES.map(f=>`<label><input type="checkbox" class="ck" data-id="${f.id}"> <span>${esc(f.name)}</span> <code>${f.id}</code></label>`).join('');}
+
+// ---------- 建框 / 扇出 ----------
+function parsePrint(t){const o=[];for(const l of (t||'').split(/\r?\n/)){const m=l.trim().match(/^(\S+)\s*\|\s*(.+)$/);if(m)o.push({id:m[1],name:m[2]});}return o;}
+async function mkFrames(n){const js=[];for(let i=1;i<=n;i++){js.push(`p${i}=FindEmptySpace({width:600,height:800,padding:80})`);js.push(`f${i}=Insert(document,{type:"frame",name:"Lane ${i}",x:p${i}.x,y:p${i}.y,width:600,height:800,fill:"#FAFAF7",placeholder:true})`);js.push(`Print(f${i},"|","Lane ${i}")`);}const r=await api('/api/execute',{uri:uri(),input:js.join('\n')});await refresh();return parsePrint(r.prints);}
+let SESS=0;
+function addSess(n){SESS++;const d=document.createElement('div');d.className='sess';d.innerHTML=`<span class="id">run #${SESS}</span><span>${n} 路并行</span><span class="st"><span class="dot"></span>运行中</span>`;$('#sessions').prepend(d);$('#sesscount').textContent=`(${SESS})`;return d;}
+async function launch(){const n=+$('#n').value;$('#spawnstat').innerHTML='<span class="dot"></span>发起中...';try{let targets=$('#src').value==='auto'?(await mkFrames(n)).slice(0,n):[...document.querySelectorAll('.ck:checked')].map(c=>({id:c.dataset.id}));if(!targets.length){log('没有可用容器');$('#spawnstat').textContent='';return;}const tmpl=$('#tmpl').value;const config=targets.map((t,i)=>({prompt:tmpl.replaceAll('{i}',i+1),containerNodes:[t.id]}));const j=await api('/api/spawn',{uri:uri(),config});log('spawn: '+j.text);const card=addSess(config.length);card.querySelector('.st').innerHTML='<span style="color:var(--ok)">已启动</span>';$('#spawnstat').innerHTML=`✅ ${config.length} 路已启动，去 pen.dev 官方 App 看画布`;}catch(e){log('失败: '+e.message);$('#spawnstat').textContent='';}}
+
+// ---------- 对话（SSE） ----------
+const CFG='pencil_console_cfg';
+function loadCfg(){try{const c=JSON.parse(localStorage.getItem(CFG)||'{}');$('#m_base').value=c.base||'';$('#m_key').value=c.key||'';$('#m_model').value=c.model||'';}catch{}}
+function saveCfg(){localStorage.setItem(CFG,JSON.stringify({base:$('#m_base').value,key:$('#m_key').value,model:$('#m_model').value}));}
+['m_base','m_key','m_model'].forEach(id=>$('#'+id).addEventListener('change',saveCfg));
+let HISTORY=[];
+function bubble(cls,txt){const d=document.createElement('div');d.className='msg '+cls;d.textContent=txt;$('#thread').appendChild(d);$('#thread').scrollTop=1e9;return d;}
+async function sendChat(){
+  const text=$('#input').value.trim();if(!text)return;
+  const base=$('#m_base').value.trim(),key=$('#m_key').value.trim(),model=$('#m_model').value.trim();
+  if(!base||!key||!model){log('请先填全 Base URL / Key / 模型名');return;}
+  $('#input').value='';bubble('user',text);saveCfg();
+  const asst=bubble('assistant','');asst.innerHTML='<span class="thinking"><span class="dot"></span>思考中…</span>';
+  let acc='';let chip=null;
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uri:uri(),history:HISTORY,userText:text,model,apiKey:key,baseUrl:base})});
+  if(!r.ok||!r.body){log('chat HTTP '+r.status);asst.innerHTML='<span style="color:var(--err)">请求失败 '+r.status+'</span>';return;}
+  const rd=r.body.getReader();const dec=new TextDecoder();let buf='';
+  const handle=(e)=>{
+    if(e.type==='assistant'){acc+=(acc?'\n':'')+e.text;asst.textContent=acc;}
+    else if(e.type==='tool'){chip=document.createElement('div');chip.className='tool';chip.innerHTML=`<b>🔧 ${esc(e.name)}</b> ${esc(JSON.stringify(e.args).slice(0,140))}`;$('#thread').appendChild(chip);$('#thread').scrollTop=1e9;}
+    else if(e.type==='tool_result'){if(chip){const p=document.createElement('div');p.className='prev';p.textContent='↳ '+(e.preview||'').slice(0,200);chip.appendChild(p);}refresh();}
+    else if(e.type==='error'){asst.innerHTML=`<span style="color:var(--err)">错误：${esc(e.message)}</span>`;}
+    else if(e.type==='done'){if(!acc)asst.textContent='（完成，无文字输出）';refresh();}
+  };
+  while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){const c=buf.slice(0,i);buf=buf.slice(i+2);const dl=c.split('\n').find(l=>l.startsWith('data: '));if(dl){try{handle(JSON.parse(dl.slice(6)));}catch{}}}}
+  if(acc)HISTORY.push({role:'assistant',content:acc});
+}
+$('#send').onclick=sendChat;
+$('#input').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')sendChat();});
+$('#clear').onclick=()=>{HISTORY=[];$('#thread').innerHTML='';};
+$('#refresh').onclick=refresh;$('#launch').onclick=launch;$('#mkframes').onclick=()=>mkFrames(+$('#n').value);
+loadCfg();refresh();
+</script>
+</body></html>
