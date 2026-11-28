@@ -31,6 +31,8 @@ aside{border-right:1px solid var(--line);background:var(--panel2);display:flex;f
 .sitem{padding:9px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:3px;border:1px solid transparent}
 .sitem:hover{background:#1a1e26}.sitem.active{background:#1d2330;border-color:var(--line)}
 .sitem .t{flex:1;min-width:0}.sitem .t .name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:transparent;margin-right:6px;vertical-align:middle}
+.rdot.on{background:var(--warn);animation:p 1s infinite}
 .sitem .t .meta{font-size:11px;color:var(--dim)}
 .sitem .del{opacity:0;color:var(--dim);font-size:15px;padding:0 4px}.sitem:hover .del{opacity:1}.sitem .del:hover{color:var(--err)}
 .sitem .cp{opacity:0;color:var(--dim);font-size:14px;padding:0 4px;cursor:pointer}.sitem:hover .cp{opacity:1}.sitem .cp:hover{color:var(--acc)}.sitem .cp.done{color:var(--ok);opacity:1}
