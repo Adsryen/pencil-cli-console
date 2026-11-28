@@ -4,12 +4,23 @@
 //  - http : 连接 Streamable HTTP MCP endpoint（远程/自建，实验性）
 // apiKey 之类敏感项不放这里；MCP 配置存服务端 .data/config.json。
 import { spawn } from 'node:child_process';
+import path from 'node:path';
 
-const DEFAULT_EXE = 'C:\\Users\\15949\\AppData\\Local\\Programs\\Pen\\resources\\app.asar.unpacked\\out\\mcp-server-windows-x64.exe';
+// pen.dev 自带 mcp-server 默认路径：按平台从环境变量推导，不硬编码任何用户名。可用 PEN_MCP_EXE 覆盖。
+function defaultExe() {
+  if (process.env.PEN_MCP_EXE) return process.env.PEN_MCP_EXE;
+  if (process.platform === 'win32') {
+    const la = process.env.LOCALAPPDATA;
+    return la ? path.join(la, 'Programs', 'Pen', 'resources', 'app.asar.unpacked', 'out', 'mcp-server-windows-x64.exe') : '';
+  }
+  if (process.platform === 'darwin') return '/Applications/Pen.app/Contents/Resources/app.asar.unpacked/out/mcp-server';
+  return '';
+}
+const DEFAULT_EXE = defaultExe();
 const DEFAULT_ARGS = ['-app', 'desktop', '-enable_spawn_agents', '-enable_open_canvas', '-enable_start_task'];
 
 export function defaultMcpConfig() {
-  return { transport: 'stdio', command: process.env.PEN_MCP_EXE || DEFAULT_EXE, args: DEFAULT_ARGS.slice(), env: {}, cwd: '', shell: false, url: '', headers: {} };
+  return { transport: 'stdio', command: DEFAULT_EXE, args: DEFAULT_ARGS.slice(), env: {}, cwd: '', shell: false, url: '', headers: {} };
 }
 
 export const MCP_PRESETS = [
