@@ -1,0 +1,757 @@
+{
+  "version": "2.25",
+  "children": [
+    {
+      "type": "frame",
+      "id": "HexJH",
+      "x": 0,
+      "y": 0,
+      "name": "控制台主界面 · 源码复现",
+      "context": "body",
+      "clip": true,
+      "width": 1440,
+      "height": 900,
+      "fill": {
+        "type": "gradient",
+        "gradientType": "radial",
+        "enabled": true,
+        "rotation": 0,
+        "size": {
+          "width": 1,
+          "height": 1
+        },
+        "colors": [
+          {
+            "color": "#161b26",
+            "position": 0
+          },
+          {
+            "color": "#0f1115",
+            "position": 1
+          }
+        ]
+      },
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "z7TJtv",
+          "name": "顶部工具栏",
+          "context": "header",
+          "width": "fill_container",
+          "height": 52,
+          "fill": "#12151bb3",
+          "stroke": "#272c37",
+          "strokeWidth": {
+            "bottom": 1
+          },
+          "strokeAlignment": "inner",
+          "effect": {
+            "type": "background_blur",
+            "radius": 8
+          },
+          "gap": 12,
+          "padding": [
+            0,
+            16,
+            1,
+            16
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "NgWzt",
+              "name": "品牌标识",
+              "context": "div",
+              "height": 23.25,
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "s4E4zX",
+                  "name": "✦",
+                  "context": "span",
+                  "width": 22,
+                  "height": 22,
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": -135,
+                    "size": {
+                      "height": 1.4142
+                    },
+                    "colors": [
+                      {
+                        "color": "#5b8cff",
+                        "position": 0
+                      },
+                      {
+                        "color": "#8a6bff",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 6,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "i346L",
+                      "name": "文本内容",
+                      "fill": "#e8ebf0",
+                      "content": "✦",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Segoe UI",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "GUTUh",
+                  "name": "pencil-cli-console",
+                  "fill": "#e8ebf0",
+                  "content": "pencil-cli-console",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Segoe UI",
+                  "fontSize": 15,
+                  "fontWeight": "700"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "IEXJs",
+              "name": "当前文档选择",
+              "context": "div",
+              "width": 520,
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "NeuI0",
+                  "name": ".pen 文档 URI（file:///…）— 留空 = 活动文档",
+                  "context": "input",
+                  "clip": true,
+                  "width": "fill_container",
+                  "height": 37.69,
+                  "fill": "#12151b",
+                  "cornerRadius": 8,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "padding": [
+                    7,
+                    10
+                  ],
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zhdcW",
+                      "name": "文本内容",
+                      "fill": "#757575",
+                      "content": ".pen 文档 URI（file:///…）— 留空 = 活动文档",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Segoe UI",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mI8t5",
+                  "name": "列表",
+                  "context": "button",
+                  "height": 26.59,
+                  "cornerRadius": 6,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    9
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TzZ4P",
+                      "name": "文本内容",
+                      "fill": "#98a2b3",
+                      "content": "列表",
+                      "lineHeight": 1.55,
+                      "textAlign": "center",
+                      "fontFamily": "Segoe UI",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "t0HqqW",
+                  "name": "⟳ 文档",
+                  "context": "button",
+                  "height": 26.59,
+                  "cornerRadius": 6,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    9
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MZQ8V",
+                      "name": "文本内容",
+                      "fill": "#98a2b3",
+                      "content": "⟳ 文档",
+                      "lineHeight": 1.55,
+                      "textAlign": "center",
+                      "fontFamily": "Segoe UI",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Bz6vS",
+              "name": "刷新容器",
+              "context": "button",
+              "height": 26.59,
+              "cornerRadius": 6,
+              "stroke": "#272c37",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "padding": [
+                4,
+                9
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "XNL6Y",
+                  "name": "文本内容",
+                  "fill": "#98a2b3",
+                  "content": "刷新容器",
+                  "lineHeight": 1.55,
+                  "textAlign": "center",
+                  "fontFamily": "Segoe UI",
+                  "fontSize": 12,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "jtHN8",
+              "name": "🎯 附加选中",
+              "context": "button",
+              "height": 26.59,
+              "cornerRadius": 6,
+              "stroke": "#272c37",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "padding": [
+                4,
+                9
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "eX7To",
+                  "name": "文本内容",
+                  "fill": "#98a2b3",
+                  "content": "🎯 附加选中",
+                  "lineHeight": 1.55,
+                  "textAlign": "center",
+                  "fontFamily": "Segoe UI",
+                  "fontSize": 12,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "R0sh3",
+              "name": "⚙ 设置",
+              "context": "button",
+              "height": 35.69,
+              "fill": "#242a35",
+              "cornerRadius": 8,
+              "layout": "vertical",
+              "padding": [
+                7,
+                13
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "IVF6s",
+                  "name": "文本内容",
+                  "fill": "#e8ebf0",
+                  "content": "⚙ 设置",
+                  "lineHeight": 1.55,
+                  "textAlign": "center",
+                  "fontFamily": "Segoe UI",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "b3eFXk",
+          "name": "三栏工作区",
+          "context": "main",
+          "children": [
+            {
+              "type": "frame",
+              "id": "t2iM4",
+              "name": "历史会话侧栏",
+              "context": "aside",
+              "height": 848,
+              "fill": "#12151b",
+              "stroke": "#272c37",
+              "strokeWidth": {
+                "right": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "padding": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mxZg9",
+                  "name": "div",
+                  "context": "div",
+                  "width": 235,
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "padding": [
+                    12,
+                    14,
+                    13,
+                    14
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "p8WM7f",
+                      "name": "历史会话",
+                      "context": "b",
+                      "fill": "#98a2b3",
+                      "content": "历史会话",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Segoe UI",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "letterSpacing": 0.6
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OXHHc",
+                      "name": "+ 新建",
+                      "context": "button",
+                      "height": 24.59,
+                      "fill": "#242a35",
+                      "cornerRadius": 6,
+                      "layout": "vertical",
+                      "padding": [
+                        3,
+                        8
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dVNjq",
+                          "name": "文本内容",
+                          "fill": "#e8ebf0",
+                          "content": "+ 新建",
+                          "lineHeight": 1.55,
+                          "textAlign": "center",
+                          "fontFamily": "Segoe UI",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "Z7w3A",
+                  "name": "div",
+                  "context": "div",
+                  "width": 235,
+                  "height": "fill_container"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xPk0Z",
+              "name": "对话与消息输入区",
+              "context": "section",
+              "height": 848,
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "cQQVp",
+                  "name": "div",
+                  "context": "div",
+                  "clip": true,
+                  "width": 838,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    18,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Hf66f",
+                      "name": "新会话 · 输入即开始 画布实时效果请在 pen.dev 官方 App 查看",
+                      "context": "div",
+                      "width": "fill_container",
+                      "height": 94.78,
+                      "layout": "vertical",
+                      "padding": [
+                        24,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "d58fe",
+                          "name": "文本内容",
+                          "fill": "#6b7484",
+                          "content": "新会话 · 输入即开始\n画布实时效果请在 pen.dev 官方 App 查看",
+                          "lineHeight": 1.8,
+                          "textAlign": "center",
+                          "fontFamily": "Segoe UI",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IODUh",
+                  "name": "div",
+                  "context": "div",
+                  "width": 838,
+                  "fill": "#171a21",
+                  "stroke": "#272c37",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 13.68,
+                  "padding": [
+                    11,
+                    14,
+                    10,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "lx1F1",
+                      "name": "让 agent 画 / 改点什么…（Ctrl+Enter 发送；🎯 可附加 p",
+                      "context": "textarea",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": 59.38,
+                      "fill": "#12151b",
+                      "cornerRadius": 8,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "padding": [
+                        7,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xe8h3",
+                          "name": "文本内容",
+                          "fill": "#e8ebf0",
+                          "textGrowth": "fixed-width",
+                          "width": 790,
+                          "content": "让 agent 画 / 改点什么…（Ctrl+Enter 发送；🎯 可附加 pen.dev 选中的组件作为上下文）",
+                          "lineHeight": 1.55,
+                          "fontFamily": "Segoe UI",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x5tYV",
+                      "name": "div",
+                      "context": "div",
+                      "gap": 667.14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "WQ6Nk",
+                          "name": "span",
+                          "context": "span",
+                          "height": 28.59,
+                          "fill": "#20252e",
+                          "cornerRadius": 20,
+                          "stroke": "#272c37",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            11
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "YItBT",
+                              "name": "span",
+                              "context": "span",
+                              "fill": "#37c978",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "UO3QT",
+                              "name": "未配置",
+                              "context": "span",
+                              "fill": "#98a2b3",
+                              "content": "未配置",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Segoe UI",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GX1Ko",
+                          "name": "发送 ➤",
+                          "context": "button",
+                          "height": 35.69,
+                          "fill": "#5b8cff",
+                          "cornerRadius": 8,
+                          "layout": "vertical",
+                          "padding": [
+                            7,
+                            13
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "U8ljX",
+                              "name": "文本内容",
+                              "fill": "#ffffff",
+                              "content": "发送 ➤",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Segoe UI",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "cCGTZ",
+              "name": "容器列表与日志侧栏",
+              "context": "section",
+              "clip": true,
+              "height": 848,
+              "fill": "#12151b",
+              "stroke": "#272c37",
+              "strokeWidth": {
+                "left": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 13,
+              "padding": [
+                14,
+                14,
+                14,
+                15
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "RHh9Q",
+                  "name": "div",
+                  "context": "div",
+                  "width": 337,
+                  "height": 55.05,
+                  "fill": "#171a21",
+                  "cornerRadius": 12,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wGKpC",
+                      "name": "h2",
+                      "context": "h2",
+                      "width": "fill_container",
+                      "height": 17.05,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iSYTp",
+                          "name": "容器列表",
+                          "fill": "#98a2b3",
+                          "content": "容器列表",
+                          "lineHeight": 1.55,
+                          "fontFamily": "Segoe UI",
+                          "fontSize": 11,
+                          "fontWeight": "700",
+                          "letterSpacing": 0.6
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iGswb",
+                  "name": "div",
+                  "context": "div",
+                  "width": 337,
+                  "height": 172.05,
+                  "fill": "#171a21",
+                  "cornerRadius": 12,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 9.99,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "W41dm",
+                      "name": "日志",
+                      "context": "h2",
+                      "fill": "#98a2b3",
+                      "content": "日志",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Segoe UI",
+                      "fontSize": 11,
+                      "fontWeight": "700",
+                      "letterSpacing": 0.6
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n7tp3u",
+                      "name": "日志内容",
+                      "context": "div",
+                      "width": "fill_container",
+                      "fill": "#12151b",
+                      "cornerRadius": 8,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "padding": 8,
+                      "justifyContent": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "z0XUSy",
+                          "name": "本地静态预览日志",
+                          "fill": "#6b7484",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "[21:08:08] 会话列表失败: Failed to fetch\n[21:08:08] 文档列表不可用，已切换手动输入 URI（Failed to fetch）\n[21:08:08] 刷新失败: Failed to fetch\n[21:08:08] 会话列表失败: Failed to fetch\n[21:08:08] 配置加载失败: Failed to fetch\n",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Consolas",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fileToken": "0f2e4d2e-5f2a-4e90-aa43-d28a822205de"
+}
