@@ -56,9 +56,16 @@ const probe = await send('Runtime.evaluate', {
 });
 
 console.log('=== DOM PROBE ===');
-console.log(JSON.stringify(probe.result?.value ?? probe, null, 2));
+console.log(JSON.stringify(probe.result?.result?.value ?? probe, null, 2));
 console.log('=== RUNTIME EXCEPTIONS ===', errors.length ? errors : 'none ✅');
 console.log('=== CONSOLE ERRORS ===', consoleErrs.length ? consoleErrs.slice(0, 10) : 'none ✅');
+
+// 模型自动落盘测试：填字段→触发 change→等防抖→回读服务端 model
+await send('Runtime.evaluate', { returnByValue: true, expression: `(()=>{const set=(id,v)=>{const e=document.querySelector(id);if(!e)return;e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));};set('#m_provider','anthropic');set('#m_base','https://autosave.test/v1');set('#m_model','claude-autosave');set('#m_key','sk-autosave');return 'typed';})()` });
+await sleep(1200);
+const back = await send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `fetch('/api/config').then(r=>r.json()).then(j=>j.model)` });
+console.log('=== MODEL AUTOSAVE PROBE ===', JSON.stringify(back.result?.result?.value ?? back.result?.value));
+
 try { ws.close(); } catch {}
 try { chrome.kill(); } catch {}
 process.exit(0);

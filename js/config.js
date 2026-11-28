@@ -2,7 +2,10 @@
 const CFG='pencil_console_cfg';
 function loadModel(){try{const c=JSON.parse(localStorage.getItem(CFG)||'{}');$('#m_base').value=c.base||'';$('#m_key').value=c.key||'';$('#m_model').value=c.model||'';$('#m_provider').value=c.provider||'openai';updateBadge();}catch{}}
 function applyModel(m){if(!m)return;if(m.provider)$('#m_provider').value=m.provider;if(m.base!=null)$('#m_base').value=m.base;if(m.key!=null)$('#m_key').value=m.key;if(m.model!=null)$('#m_model').value=m.model;updateBadge();}
-function saveModel(){localStorage.setItem(CFG,JSON.stringify(cfg()));updateBadge();}
+function saveModel(){localStorage.setItem(CFG,JSON.stringify(cfg()));updateBadge();persistModel();}
+let _modelTimer=null;
+// 填完模型配置后防抖自动持久化到服务端 .data/config.json（无需手点保存）
+function persistModel(){clearTimeout(_modelTimer);_modelTimer=setTimeout(async()=>{try{await api('/api/config',{model:cfg()});}catch(e){log('模型自动保存失败: '+e.message);}},500);}
 function updateBadge(){const c=cfg();$('#mb_model').textContent=(c.provider!=='openai'?c.provider+' · ':'')+(c.model||'未配置');}
 function fillMcpForm(m){$('#t_transport').value=m.transport||'stdio';$('#c_command').value=m.command||'';$('#c_args').value=(m.args||[]).join('\n');$('#c_cwd').value=m.cwd||'';$('#c_shell').value=m.shell?'1':'0';
   $('#c_env').value=Object.entries(m.env||{}).map(([k,v])=>k+'='+v).join('\n');$('#h_url').value=m.url||'';$('#h_headers').value=m.headers&&Object.keys(m.headers).length?JSON.stringify(m.headers):'';syncTransportUI();}

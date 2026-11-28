@@ -59,7 +59,7 @@
     <div class="field"><label>Base URL</label><input id="m_base" placeholder="https://你的中转站/v1"></div>
     <div class="row"><div class="field" style="flex:1"><label>API Key</label><input id="m_key" type="password" placeholder="sk-..."></div>
     <div class="field" style="flex:1"><label>模型名</label><input id="m_model" placeholder="claude-... / gpt-4o / deepseek-chat"></div></div>
-    <div class="hint">Key 仅存本机浏览器 localStorage，随请求经本机服务转发，不落盘。</div>
+    <div class="hint">填写后自动保存到本机 .data/config.json（已 gitignore）；含 Key 明文存于该本地文件，服务仅监听 127.0.0.1。不想落盘 Key 可留空、仅靠浏览器 localStorage。</div>
   </div>
 
   <div id="tab-mcp" style="display:none">
