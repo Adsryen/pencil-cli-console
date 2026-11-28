@@ -1,127 +1,129 @@
 # pencil-cli-console
 
-A local, dependency-free web console for [pen.dev](https://www.pen.dev) design agents.
+**中文** · [English](./README.en.md)
 
-It does two things:
+一个**本地、零依赖**的 Web 控制台，用于驱动 [pen.dev](https://www.pen.dev) 的设计 agent。
 
-1. **Chat replacement** — drive pen.dev's canvas-editing agents from your own chat loop, backed by any OpenAI-compatible relay endpoint you control (your API key, your models).
-2. **Parallel / multi-process orchestration** — fan out multiple built-in pen.dev agents at once through pen.dev's local MCP server, sidestepping the per-plan parallel-agent cap of the official chat.
+它做两件事：
 
-The console deliberately does **not** render the design canvas. You watch the live result in pen.dev's official desktop app; the console is strictly for conversation, tool calls, and orchestration.
+1. **对话替代** —— 用你自己的对话循环驱动 pen.dev 的画布编辑 agent，后端接任意你可控的 OpenAI 兼容中转站（你自己的 Key、你自己的模型）。
+2. **并行 / 多进程编排** —— 通过 pen.dev 本地 MCP 服务一次性扇出多个内置 agent，绕开官方 chat 按套餐限制的并发 agent 数。
 
-## Why
+本控制台刻意**不**渲染设计画布。实时效果请在 pen.dev 官方桌面 App 里查看；控制台只负责对话、工具调用与编排。
 
-pen.dev is an excellent AI-native design tool, but two constraints bite hard in practice:
+## 为什么要做这个
 
-- **Plan-level parallel-agent caps.** The official chat limits how many design agents may run concurrently, which makes "generate five layout directions side by side" awkward or impossible depending on your plan. The local MCP server exposes a `spawn_agents` primitive that fans out pen.dev's *built-in* agents against specific container frames — this console drives that primitive directly.
-- **No external chat API.** pen.dev's agent chat is closed to third-party models. This console runs its **own** agent loop against an OpenAI-compatible endpoint (a relay/portal of your choice), so you pick the model, the price, and the provider, while the model operates the canvas through pen.dev's own MCP tools.
+pen.dev 是一款优秀的 AI 原生设计工具，但实践中有两处限制很碍事：
 
-## Features
+- **套餐级并发 agent 上限。** 官方 chat 限制同时运行的设计 agent 数量，导致"并排出五个布局方案"在不同套餐下要么别扭、要么根本做不到。本地 MCP 服务暴露了一个 `spawn_agents` 原语，可对指定容器框扇出 pen.dev 的*内置* agent —— 本控制台直接驱动这个原语。
+- **没有对外 chat API。** pen.dev 的 agent 对话不向第三方模型开放。本控制台跑**自己的** agent 循环，对接 OpenAI 兼容端点（你选的中转站/门户），于是模型、价格、供应商都由你定，而模型通过 pen.dev 自己的 MCP 工具操作画布。
 
-- **Bring-your-own model chat** — stream a full agent conversation (planning steps, tool calls, tool results) over SSE to a single-page web UI; swap relay base URL / key / model at any time.
-- **Conversation history & records** — every chat is persisted locally (`.data/sessions/`, git-ignored) and shown in a sidebar of past sessions. Re-open any session to replay the full transcript: assistant text, thinking rounds, and the complete tool-call log.
-- **Tool-call timeline** — each turn renders a collapsible "N tool calls" list with per-tool status (running / ok / error) and argument preview, mirroring pen.dev's own chat panel.
-- **Usage stats** — a live stats bar reports wall-clock working time, input/output/cache tokens, context used, and model rounds per run (read from the relay's `usage` field).
-- **Parallel agent fan-out** — one request spawns N built-in pen.dev designer agents, each targeting its own container nodes, not limited by the plan's chat parallelism.
-- **Canvas state & inspection** — list top-level frames of the open document, run raw canvas DSL snippets (`execute`), and read app state.
-- **Visual self-check loop** — screenshots taken by the agent are fed back into the conversation as image content, so a vision-capable model can inspect its own layout and iterate.
-- **Zero npm dependencies** — Node.js builtins and global `fetch` only. No install step, no lockfile churn.
-- **Canvas viewed in the official app** — the desktop app remains the single source of truth for rendering; the console never duplicates or caches canvas imagery server-side.
+## 特性
 
-## How it works
+- **自带模型对话** —— 通过 SSE 把完整 agent 会话（规划步骤、工具调用、工具结果）流式推到单页 Web UI；随时切换中转站 Base URL / Key / 模型。
+- **历史会话与记录** —— 每次对话都本地持久化（`.data/sessions/`，已 gitignore），并在侧栏列出过往会话。重开任意会话即可回放完整记录：agent 文本、思考轮次、以及全部工具调用日志。
+- **工具调用时间线** —— 每一轮渲染一个可折叠的"N 次工具调用"列表，带每个工具的状态（运行中 / 成功 / 失败）和参数预览，对标 pen.dev 自家 chat 面板。
+- **用量统计** —— 实时统计条显示墙上用时、输入/输出/缓存 token、已用上下文、模型轮次（取自中转站返回的 `usage` 字段）。
+- **并行 agent 扇出** —— 一次请求扇出 N 个内置 pen.dev 设计 agent，各自瞄准自己的容器节点，不受套餐 chat 并发限制。
+- **画布状态与检查** —— 列出当前文档的顶层框、运行原始画布 DSL 片段（`execute`）、读取 App 状态。
+- **视觉自查闭环** —— agent 截取的图会作为图片内容回喂进对话，让支持视觉的模型能自查自己的布局并迭代。
+- **零 npm 依赖** —— 只用 Node.js 内置模块和全局 `fetch`。无需安装步骤，没有 lockfile 烦恼。
+- **画布在官方 App 里看** —— 桌面 App 始终是渲染的唯一真相源；控制台从不在服务端复制或缓存画布图像。
+
+## 工作原理
 
 ```
-Browser UI ──HTTP/SSE──> local console server (127.0.0.1:8790)
+浏览器 UI ──HTTP/SSE──> 本地控制台服务 (127.0.0.1:8790)
                               │
-                              ├── spawns pen.dev's mcp-server executable
-                              │   (JSON-RPC over stdio → named pipe → desktop app)
+                              ├── 拉起 pen.dev 的 mcp-server 可执行文件
+                              │   (stdio 上的 JSON-RPC → 命名管道 → 桌面 App)
                               │        │
                               │        ├── execute / get_app_state / read_skill
-                              │        └── spawn_agents  ──►  N built-in pen.dev agents
+                              │        └── spawn_agents  ──►  N 个内置 pen.dev agent
                               │
-                              └── agent loop ──OpenAI-compatible──> your relay endpoint
-                                  (function calling: execute, get_app_state,
-                                   screenshot, spawn_agents)
+                              └── agent 循环 ──OpenAI 兼容──> 你的中转站端点
+                                  （函数调用：execute、get_app_state、
+                                    screenshot、spawn_agents）
 ```
 
-Three moving parts:
+三个关键部件：
 
-1. **MCP named-pipe bridge.** Each tool call spawns pen.dev's bundled `mcp-server` executable (with `-app desktop -enable_spawn_agents`), speaks JSON-RPC over its stdio, and the executable connects to the running desktop app over a local named pipe. Results (text, print output, images) are normalized and returned to the browser.
-2. **`spawn_agents` fan-out.** The console exposes pen.dev's built-in multi-agent primitive as-is: a config array of `{ prompt, containerNodes }` entries, executed in parallel by pen.dev's own agents.
-3. **Your own agent loop.** `/api/chat` runs a classic tool-calling loop against your relay: the model receives a design-agent system prompt plus pen.dev's skill documentation, may call up to 28 steps of tools per turn, and tool screenshots are returned as image parts for vision models.
+1. **MCP 命名管道桥。** 每次工具调用都会拉起 pen.dev 自带的 `mcp-server` 可执行文件（带 `-app desktop -enable_spawn_agents`），通过它的 stdio 走 JSON-RPC，该可执行文件再经本地命名管道连到运行中的桌面 App。结果（文本、print 输出、图片）被规范化后返回浏览器。
+2. **`spawn_agents` 扇出。** 控制台原样暴露 pen.dev 的内置多 agent 原语：一个 `{ prompt, containerNodes }` 配置数组，由 pen.dev 自己的 agent 并行执行。
+3. **你自己的 agent 循环。** `/api/chat` 对你的中转站跑一个经典工具调用循环：模型收到一份设计 agent 系统提示 + pen.dev 的技能文档，每轮最多调用 28 步工具，工具截图作为图片部分回喂给支持视觉的模型。
 
-## Requirements
+## 环境要求
 
-- **Node.js ≥ 22** (ES modules + global `fetch`).
-- **pen.dev desktop app running and signed in**, with the target **.pen document open** — the console drives the app, it does not replace it.
-- **An OpenAI-compatible relay endpoint** that supports **function calling**; ideally the model also supports **vision** (image input), which is how the screenshot self-check loop works.
-- Windows paths are assumed for the bundled MCP executable default (configurable — see below).
+- **Node.js ≥ 22**（ES modules + 全局 `fetch`）。
+- **pen.dev 桌面 App 正在运行并已登录**，且目标 **.pen 文档已打开** —— 控制台驱动 App，不替代它。
+- **一个 OpenAI 兼容中转站端点**，需支持**函数调用（function calling）**；最好模型还支持**视觉（图像输入）**，截图自查闭环就靠它。
+- 内置 MCP 可执行文件的默认路径按 Windows 假设（可配置，见下）。
 
-## Install & run
+## 安装与运行
 
 ```bash
-git clone <your-fork-url> pencil-cli-console
+git clone <你的仓库地址> pencil-cli-console
 cd pencil-cli-console
 
-# Only if the pen.dev install path differs from the default (see Configuration):
+# 仅当 pen.dev 安装路径与默认不同（见"配置"）时才需要：
 set PEN_MCP_EXE=C:\path\to\mcp-server-windows-x64.exe   # Windows cmd
 # $env:PEN_MCP_EXE = "C:\path\to\mcp-server-windows-x64.exe"  # PowerShell
 
 npm start
 ```
 
-Then open **http://127.0.0.1:8790** in your browser. There is no `npm install` step to wait for — the project has zero dependencies (`npm start` just runs `node server.mjs`).
+然后在浏览器打开 **http://127.0.0.1:8790**。没有需要等待的 `npm install` 步骤 —— 项目零依赖（`npm start` 只是运行 `node server.mjs`）。
 
-## Configuration
+## 配置
 
-| Setting | Where | Notes |
+| 设置项 | 位置 | 说明 |
 | --- | --- | --- |
-| Relay **Base URL** | Web UI settings row | e.g. `https://your-relay.example.com/v1`; `/v1` is appended automatically if missing |
-| **API key** | Web UI settings row | Stored only in browser `localStorage`, forwarded per-request to the local server |
-| **Model name** | Web UI settings row | Any relay model with function calling (vision strongly recommended) |
-| MCP executable path | `PEN_MCP_EXE` env var | Fallback default: `%LOCALAPPDATA%\Programs\Pen\resources\app.asar.unpacked\out\mcp-server-windows-x64.exe` |
+| 中转站 **Base URL** | Web UI 设置行 | 例如 `https://your-relay.example.com/v1`；缺 `/v1` 会自动补 |
+| **API Key** | Web UI 设置行 | 仅存浏览器 `localStorage`，随每个请求转发给本地服务 |
+| **模型名** | Web UI 设置行 | 任何支持函数调用的中转站模型（强烈建议支持视觉） |
+| MCP 可执行文件路径 | `PEN_MCP_EXE` 环境变量 | 回退默认值：`%LOCALAPPDATA%\Programs\Pen\resources\app.asar.unpacked\out\mcp-server-windows-x64.exe` |
 
-All three relay settings persist in `localStorage` and are reloaded on page open.
+三个中转站设置都持久化在 `localStorage`，页面打开时自动载入。
 
-## API endpoints
+## API 接口
 
-| Method | Path | Request | Response |
+| 方法 | 路径 | 请求 | 响应 |
 | --- | --- | --- | --- |
-| `GET` | `/` | — | The console UI (static HTML) |
-| `GET` | `/api/state?uri=` | — | `{ appState: string, frames: [{ id, name }] }` — top-level frames for container selection (no images) |
-| `POST` | `/api/execute` | `{ uri, input }` | `{ text, prints, images }` — raw canvas DSL execution |
-| `POST` | `/api/spawn` | `{ uri, config: [{ prompt, containerNodes: [id] }] }` | `{ text }` — fans out N built-in agents; not limited by the plan's chat parallel cap |
-| `GET` | `/api/skill?force=1` | — | `{ chars, preview }` — pen.dev skill docs loaded into the system prompt (`force=1` re-reads) |
+| `GET` | `/` | — | 控制台 UI（静态 HTML） |
+| `GET` | `/api/state?uri=` | — | `{ appState: string, frames: [{ id, name }] }` —— 用于选容器的顶层框（不含图片） |
+| `POST` | `/api/execute` | `{ uri, input }` | `{ text, prints, images }` —— 原始画布 DSL 执行 |
+| `POST` | `/api/spawn` | `{ uri, config: [{ prompt, containerNodes: [id] }] }` | `{ text }` —— 扇出 N 个内置 agent；不受套餐 chat 并发上限约束 |
+| `GET` | `/api/skill?force=1` | — | `{ chars, preview }` —— 注入系统提示的 pen.dev 技能文档（`force=1` 重新读取） |
 | `GET` | `/api/sessions` | — | `{ sessions: [{ id, title, createdAt, updatedAt, model, uri, messageCount }] }` |
-| `POST` | `/api/sessions` | `{ title?, model?, uri? }` | the created session object |
-| `GET` | `/api/sessions/:id` | — | full session incl. all messages (text / tool blocks / usage) |
-| `PATCH` | `/api/sessions/:id` | `{ title?, uri? }` | updated session |
+| `POST` | `/api/sessions` | `{ title?, model?, uri? }` | 创建出的会话对象 |
+| `GET` | `/api/sessions/:id` | — | 完整会话，含全部消息（文本 / 工具块 / 用量） |
+| `PATCH` | `/api/sessions/:id` | `{ title?, uri? }` | 更新后的会话 |
 | `DELETE` | `/api/sessions/:id` | — | `{ ok: boolean }` |
-| `POST` | `/api/chat` | `{ uri?, sessionId?, userText, model, apiKey, baseUrl }` | SSE stream: `{type:'session',sessionId,title}` · `{type:'meta'}` · `{type:'thinking',ms}` · `{type:'usage',usage,elapsedMs}` · `{type:'assistant',text}` · `{type:'tool',name,args}` · `{type:'tool_result',name,preview,ok}` · `{type:'done',message}` · `{type:'error',message}`. If `sessionId` is omitted a new session is created; the user and assistant messages are persisted server-side. |
+| `POST` | `/api/chat` | `{ uri?, sessionId?, userText, model, apiKey, baseUrl }` | SSE 流：`{type:'session',sessionId,title}` · `{type:'meta'}` · `{type:'thinking',ms}` · `{type:'usage',usage,elapsedMs}` · `{type:'assistant',text}` · `{type:'tool',name,args}` · `{type:'tool_result',name,preview,ok}` · `{type:'done',message}` · `{type:'error',message}`。省略 `sessionId` 时新建会话；用户与助手消息在服务端持久化。 |
 
-> Note: the earlier `/api/shot` endpoint is **removed** — there is no canvas image display in the console by design. Session transcripts are stored under `.data/sessions/` (git-ignored); your relay API key is never written there.
+> 注：早先的 `/api/shot` 接口已**移除** —— 控制台按设计不展示画布图片。会话记录存于 `.data/sessions/`（已 gitignore）；你的中转站 API Key 绝不写入其中。
 
-## Security notes
+## 安全说明
 
-- The HTTP server binds to **127.0.0.1 only**; it is never exposed to your network.
-- Your relay API key lives in **browser `localStorage`** and is sent per-request to the local server, which forwards it to your relay. It is **never written to disk** by the server and never logged.
-- The MCP executable is spawned per call with a hard timeout, and only the fixed argument set above is ever passed — no arbitrary command execution from the web layer.
+- HTTP 服务只绑定 **127.0.0.1**；绝不暴露到你的网络。
+- 你的中转站 API Key 存放在**浏览器 `localStorage`**，随每个请求发给本地服务，由它转发给你的中转站。服务端**从不写盘**、也从不记录。
+- MCP 可执行文件每次调用都带硬超时拉起，且只传上面那组固定参数 —— Web 层不存在任意命令执行。
 
-## Troubleshooting
+## 常见问题
 
-| Symptom | Likely cause / fix |
+| 症状 | 可能原因 / 解决 |
 | --- | --- |
-| `MCP timeout` or spawn failure | pen.dev desktop app not running, or not signed in; or `PEN_MCP_EXE` points to a non-existent executable |
-| Empty frames / no document | Open a `.pen` file in the desktop app, then refresh `/api/state` |
-| Model returns 4xx / "模型 HTTP …" | Relay base URL wrong, key invalid, or the model does not support function calling — try a tool-capable model |
-| Agent ignores screenshots | Model lacks vision support; switch to a multimodal model on your relay |
-| `EADDRINUSE` on 8790 | Another instance (or app) holds the port — stop it or change `PORT` in `server.mjs` |
-| Skill preview empty | Check the desktop app is connected, then `GET /api/skill?force=1` to force a reload |
+| `MCP timeout` 或拉起失败 | pen.dev 桌面 App 未运行或未登录；或 `PEN_MCP_EXE` 指向了不存在的可执行文件 |
+| 顶层框为空 / 无文档 | 在桌面 App 里打开一个 `.pen` 文件，再刷新 `/api/state` |
+| 模型返回 4xx / "模型 HTTP …" | 中转站 Base URL 不对、Key 无效，或模型不支持函数调用 —— 换一个支持工具调用的模型 |
+| agent 忽略截图 | 模型不支持视觉；在中转站换成多模态模型 |
+| 8790 端口 `EADDRINUSE` | 有另一个实例（或 App）占用端口 —— 关掉它，或在 `server.mjs` 改 `PORT` |
+| 技能预览为空 | 确认桌面 App 已连接，然后 `GET /api/skill?force=1` 强制重载 |
 
-## Disclaimer
+## 免责声明
 
-This is an **unofficial** community tool. It is **not affiliated with, endorsed by, or connected to pen.dev or High Agency**. It interacts with pen.dev's locally bundled MCP server on your own machine. You are responsible for ensuring your use of this tool complies with the **pen.dev Terms of Service** and any applicable laws. The software is provided under the MIT license, as-is, without warranty of any kind.
+这是一个**非官方**社区工具。它与 pen.dev 或 High Agency **无任何关联、背书或连接**。它在你自己的机器上与 pen.dev 本地自带的 MCP 服务交互。你有责任确保你对本工具的使用符合 **pen.dev 服务条款**及任何适用法律。软件以 MIT 许可证"按原样"提供，不含任何形式的担保。
 
-## License
+## 许可证
 
 [MIT](./LICENSE) © 2026 Adsryen
