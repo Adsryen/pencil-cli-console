@@ -1,10 +1,10 @@
-/* panels.js — 右栏：图层浏览（可展开树 + 挂载）+ Pencil 组件库（搜索 + 挂载），按 design/console-ui.pen 1:1 */
+/* panels.js — 右栏：图层浏览（可展开树 + 挂载）。Pencil 组件库因 pen.dev 无真实数据（无变体概念、execute 只作用活动文档）已从设计稿与前端移除 */
 const NODE_IC = { frame: '🗂', text: '🅣', shape: '⬠', image: '🖼', group: '📁', ref: '🧩', variants: '🎛', path: '✒', svg: '🧬', icon: '★', component: '◇' };
-let TREES = [], COMPONENTS = [], collapsed = new Set();
+let TREES = [], collapsed = new Set();
 
 function docName() { const m = uri().match(/\/([^/]+\.pen)/); return m ? decodeURIComponent(m[1]) : ''; }
 
-async function refresh() { await Promise.all([loadTree(), loadComponents()]); }
+async function refresh() { await loadTree(); }
 
 async function loadTree() {
   try {
@@ -37,29 +37,5 @@ function renderTree() {
   }
   g.innerHTML = html;
   g.querySelectorAll('.tcaret').forEach(el => el.onclick = () => { if (el.dataset.hk !== '1') return; const id = el.dataset.tg; collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id); renderTree(); });
-  g.querySelectorAll('.tact').forEach(el => el.onclick = () => { attach({ id: el.dataset.att, name: el.dataset.nm, type: el.dataset.t }); renderTree(); renderComponents(); });
-}
-
-async function loadComponents() {
-  try {
-    const j = await api('/api/components?uri=' + encodeURIComponent(uri()));
-    COMPONENTS = (j.components || []).map(c => ({ ...c, kind: '组件' }));
-    (j.frames || []).forEach(f => { if (!COMPONENTS.some(c => c.id === f.id)) COMPONENTS.push({ ...f, kind: '图层' }); });
-    renderComponents();
-  } catch (e) { /* 忽略 */ }
-}
-
-function renderComponents() {
-  const g = $('#compList'); if (!g) return;
-  const q = ($('#compSearch')?.value || '').toLowerCase();
-  const att = new Set(ATTACHED.map(a => a.id));
-  const items = COMPONENTS.filter(x => !q || (x.name || '').toLowerCase().includes(q)).slice(0, 60);
-  if (!items.length) { g.innerHTML = '<small>（无匹配组件 / 图层）</small>'; return; }
-  g.innerHTML = items.map(x => {
-    const a = att.has(x.id);
-    return `<div class="citem" data-id="${esc(x.id)}" data-nm="${esc(x.name || x.id)}" data-t="${esc(x.type || x.kind)}">`
-      + `<div class="cinfo"><div class="cname">◇ ${esc(x.name || x.id)}</div><div class="cdesc">${esc(x.kind)}</div></div>`
-      + `<div class="cadd${a ? ' on' : ''}">${a ? '✓' : '＋'}</div></div>`;
-  }).join('');
-  g.querySelectorAll('.citem').forEach(el => el.onclick = () => { attach({ id: el.dataset.id, name: el.dataset.nm, type: el.dataset.t }); renderTree(); renderComponents(); });
+  g.querySelectorAll('.tact').forEach(el => el.onclick = () => { attach({ id: el.dataset.att, name: el.dataset.nm, type: el.dataset.t }); renderTree(); });
 }

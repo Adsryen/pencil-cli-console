@@ -22,7 +22,6 @@ $('#uri').onchange=refresh;
 $('#uriManual').addEventListener('keydown',e=>{if(e.key==='Enter')refresh();});
 $('#attachSel').onclick=attachSelected;
 $('#monitor').onclick=monitorCanvas;
-$('#compSearch').addEventListener('input',renderComponents);
 // 运行日志抽屉
 $('#logToggle').onclick=()=>$('#logDrawer').classList.add('open');
 $('#logClose').onclick=()=>$('#logDrawer').classList.remove('open');
