@@ -784,9 +784,3017 @@
       "name": "文档与会话 · 交互细节",
       "clip": true,
       "width": 1440,
-      "height": 1120,
       "fill": "#0f1115",
-      "layout": "vertical"
+      "layout": "vertical",
+      "gap": 28,
+      "padding": 32,
+      "children": [
+        {
+          "type": "frame",
+          "id": "t6WBpG",
+          "name": "文档与会话说明",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 6,
+          "children": [
+            {
+              "type": "text",
+              "id": "hGDTn",
+              "name": "交互细节页签",
+              "fill": "#5b8cff",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "PENCIL-CLI-CONSOLE  /  交互细节",
+              "lineHeight": 1.55,
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 11,
+              "fontWeight": "700",
+              "letterSpacing": 1.2
+            },
+            {
+              "type": "text",
+              "id": "K6ogMy",
+              "name": "文档与历史会话",
+              "fill": "#e8ebf0",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "文档与历史会话",
+              "lineHeight": 1.55,
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "KhcMt",
+              "name": "复现范围",
+              "fill": "#98a2b3",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "按当前源码补全真实状态 · 延续主界面样式 · 示例名称与消息仅用于状态演示",
+              "lineHeight": 1.55,
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 13,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "v9KgOr",
+          "name": "文档选择与手动 URI",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 16,
+          "children": [
+            {
+              "type": "frame",
+              "id": "nYA2w",
+              "name": "文档选择与手动 URI标题",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "aKC1x",
+                  "name": "文档选择与手动 URI",
+                  "fill": "#e8ebf0",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "文档选择与手动 URI",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 20,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "pVtzt",
+                  "name": "文档选择与手动 URI说明",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "顶部工具栏的两种模式；状态反馈写入右侧日志，不新增提示弹窗。",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xhU4u",
+              "name": "文档模式对照",
+              "width": "fill_container",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "QDoTw",
+                  "name": "文档下拉模式",
+                  "width": "fill_container",
+                  "fill": "#171a21",
+                  "cornerRadius": 12,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gU3Pe",
+                      "name": "文档列表可用",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "文档列表可用",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r97BC",
+                      "name": "文档下拉工具栏",
+                      "context": "div",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "oQEIE",
+                          "name": "当前文档下拉",
+                          "context": "input",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 37.69,
+                          "fill": "#12151b",
+                          "cornerRadius": 8,
+                          "stroke": "#272c37",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            7,
+                            10
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ScR4R",
+                              "name": "文本内容",
+                              "fill": "#e8ebf0",
+                              "content": "console-ui.pen ·当前",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "z5V8Au",
+                              "name": "文档选择箭头",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "chevron-down",
+                              "library": "lucide",
+                              "fill": "#98a2b3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "d22RH3",
+                          "name": "列表",
+                          "context": "button",
+                          "height": 26.59,
+                          "cornerRadius": 6,
+                          "stroke": "#272c37",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "padding": [
+                            4,
+                            9
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "GBdLj",
+                              "name": "文本内容",
+                              "fill": "#98a2b3",
+                              "content": "手动…",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "VzUxh",
+                          "name": "⟳ 文档",
+                          "context": "button",
+                          "height": 26.59,
+                          "cornerRadius": 6,
+                          "stroke": "#272c37",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "padding": [
+                            4,
+                            9
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "FGSsD",
+                              "name": "文本内容",
+                              "fill": "#98a2b3",
+                              "content": "⟳ 文档",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jKbmy",
+                      "name": "原生下拉选项示意",
+                      "width": 398,
+                      "fill": "#12151b",
+                      "cornerRadius": 6,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "N9BqcR",
+                          "name": "console-ui.pen ·当前",
+                          "width": "fill_container",
+                          "fill": "#1d2330",
+                          "gap": 8,
+                          "padding": [
+                            7,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kGqhw",
+                              "name": "console-ui.pen ·当前选项",
+                              "fill": "#e8ebf0",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "console-ui.pen ·当前",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "m9qn3",
+                              "name": "当前默认选项",
+                              "width": 15,
+                              "height": 15,
+                              "icon": "check",
+                              "library": "lucide",
+                              "fill": "#5b8cff"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MNZe1",
+                          "name": "components.pen",
+                          "width": "fill_container",
+                          "fill": "#12151b",
+                          "gap": 8,
+                          "padding": [
+                            7,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "TOZt0",
+                              "name": "components.pen选项",
+                              "fill": "#e8ebf0",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "components.pen",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "HoaCj",
+                          "name": "mobile.pen",
+                          "width": "fill_container",
+                          "fill": "#12151b",
+                          "gap": 8,
+                          "padding": [
+                            7,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "NCm6e",
+                              "name": "mobile.pen选项",
+                              "fill": "#e8ebf0",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "mobile.pen",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "nTuIW",
+                      "name": "原生菜单说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "原生 select 选项示意；展开菜单外观由浏览器 / 系统决定。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "CRR4B",
+                      "name": "默认选择规则",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "活动文档显示「·当前」并默认选中；没有活动标记时选第一项。名称来自 URI 文件名。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "X8Mku",
+                      "name": "文档切换与刷新",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "选择文档 → 自动刷新图层树。\n「⟳ 文档」→ 只重新拉取列表，不刷新图层；成功后恢复列表模式与默认选项。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wZBqP",
+                      "name": "文档加载成功日志",
+                      "width": "fill_container",
+                      "fill": "#12151b",
+                      "cornerRadius": 8,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qYVLF",
+                          "name": "已加载 3 个文档",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "已加载 3 个文档",
+                          "lineHeight": 1.55,
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "u3H4U",
+                  "name": "手动 URI 与回退",
+                  "width": "fill_container",
+                  "fill": "#171a21",
+                  "cornerRadius": 12,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Fxfkc",
+                      "name": "手动输入 · 聚焦",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "手动输入 · 聚焦",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NT2oY",
+                      "name": "手动 URI 工具栏",
+                      "context": "div",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "oFuEj",
+                          "name": ".pen 文档 URI（file:///…）— 留空 = 活动文档",
+                          "context": "input",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 37.69,
+                          "fill": "#12151b",
+                          "cornerRadius": 8,
+                          "stroke": "#3f6fe0",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#5b8cff40",
+                            "blur": 3
+                          },
+                          "layout": "vertical",
+                          "padding": [
+                            7,
+                            10
+                          ],
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Nld2L",
+                              "name": "文本内容",
+                              "fill": "#e8ebf0",
+                              "content": "file:///F:/design/console-ui.pen",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "J6VX6",
+                          "name": "列表",
+                          "context": "button",
+                          "height": 26.59,
+                          "cornerRadius": 6,
+                          "stroke": "#272c37",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "padding": [
+                            4,
+                            9
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "O70VA",
+                              "name": "文本内容",
+                              "fill": "#98a2b3",
+                              "content": "列表",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "a1cLHT",
+                          "name": "⟳ 文档",
+                          "context": "button",
+                          "height": 26.59,
+                          "cornerRadius": 6,
+                          "stroke": "#272c37",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "padding": [
+                            4,
+                            9
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "fpGju",
+                              "name": "文本内容",
+                              "fill": "#98a2b3",
+                              "content": "⟳ 文档",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "YjP8A",
+                      "name": "手动模式切换行为",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "「手动…」带入当前选中 URI；输入值会 trim。按 Enter 或点「刷新容器」刷新图层树，输入时不校验 URI。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Pmwyo",
+                      "name": "留空 URI 状态",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "B4gmt",
+                          "name": "留空 = 活动文档",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "留空 = 活动文档",
+                          "lineHeight": 1.55,
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "USll4",
+                          "name": "空 URI 输入框",
+                          "context": "input",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 37.69,
+                          "fill": "#12151b",
+                          "cornerRadius": 8,
+                          "stroke": "#272c37",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "padding": [
+                            7,
+                            10
+                          ],
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Z87Kj",
+                              "name": "文本内容",
+                              "fill": "#98a2b3",
+                              "content": ".pen 文档 URI（file:///…）— 留空 = 活动文档",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "yXGVL",
+                      "name": "切回列表保留规则",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "点「列表」重新请求文档，并尝试保留手动值。值命中列表才留在列表模式；未命中会再次回到手动模式。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wf5YG",
+                      "name": "空列表和异常日志",
+                      "width": "fill_container",
+                      "fill": "#12151b",
+                      "cornerRadius": 8,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "T4ZdMT",
+                          "name": "文档列表为空，可手动输入 URI",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "文档列表为空，可手动输入 URI",
+                          "lineHeight": 1.55,
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "w3ZjOM",
+                          "name": "文档列表不可用，已切换手动输入 URI（错误详情）",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "文档列表不可用，已切换手动输入 URI（错误详情）",
+                          "lineHeight": 1.55,
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "QffaH",
+                      "name": "文档降级说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "以上为两种互斥回退状态：清空 DOCS、保留手动输入；无独立加载动画或行内错误。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "JzWmM",
+          "name": "历史会话与恢复",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 16,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Qq3Ht",
+              "name": "历史会话与恢复标题",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "KUUYp",
+                  "name": "历史会话与恢复",
+                  "fill": "#e8ebf0",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "历史会话与恢复",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 20,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "a9amNp",
+                  "name": "历史会话与恢复说明",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "列表按最近更新时间倒序；悬停显示复制 ID 与删除操作，点击行先高亮再读取会话。",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "CcjFm",
+              "name": "历史会话状态布局",
+              "width": "fill_container",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "X6Qk0",
+                  "name": "历史侧栏与空态",
+                  "width": 344,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "i8RcC",
+                      "name": "历史会话侧栏示例",
+                      "width": 236,
+                      "fill": "#12151b",
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "s32nZX",
+                          "name": "历史会话侧栏标题",
+                          "context": "div",
+                          "width": "fill_container",
+                          "stroke": "#20242d",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            12,
+                            14,
+                            13,
+                            14
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lAGZm",
+                              "name": "历史会话",
+                              "context": "b",
+                              "fill": "#98a2b3",
+                              "content": "历史会话",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "letterSpacing": 0.6
+                            },
+                            {
+                              "type": "frame",
+                              "id": "soD9y",
+                              "name": "+ 新建",
+                              "context": "button",
+                              "height": 24.59,
+                              "fill": "#242a35",
+                              "cornerRadius": 6,
+                              "layout": "vertical",
+                              "padding": [
+                                3,
+                                8
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "sJE70",
+                                  "name": "文本内容",
+                                  "fill": "#e8ebf0",
+                                  "content": "+ 新建",
+                                  "lineHeight": 1.55,
+                                  "textAlign": "center",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "U1FNw",
+                          "name": "历史会话列表",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "padding": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "rJpq9",
+                              "name": "选中且悬停的会话",
+                              "width": "fill_container",
+                              "fill": "#1d2330",
+                              "cornerRadius": 8,
+                              "stroke": "#272c37",
+                              "strokeWidth": 1,
+                              "gap": 8,
+                              "padding": [
+                                9,
+                                10
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "UUtj4",
+                                  "name": "选中且悬停的会话文字",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "lxuin",
+                                      "name": "选中且悬停的会话名称",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "补全文档交互…",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ZUYgh",
+                                      "name": "选中且悬停的会话元信息",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "2026/11/28 21:30:00 · 6 条 · 并行2",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "k1DsW5",
+                                  "name": "选中且悬停的会话复制",
+                                  "fill": "#6b7484",
+                                  "content": "⧉",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Yoneu",
+                                  "name": "选中且悬停的会话删除",
+                                  "fill": "#6b7484",
+                                  "content": "✕",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "uI4np",
+                              "name": "默认会话",
+                              "width": "fill_container",
+                              "fill": "#12151b",
+                              "cornerRadius": 8,
+                              "stroke": "#00000000",
+                              "strokeWidth": 1,
+                              "gap": 8,
+                              "padding": [
+                                9,
+                                10
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "L1w3p",
+                                  "name": "默认会话文字",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "yTsUd",
+                                      "name": "默认会话名称",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "整理组件样式",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "cLNRe",
+                                      "name": "默认会话元信息",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "2026/11/28 20:10:00 · 4 条 · 并行1",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "hCSUP",
+                                  "name": "默认会话复制",
+                                  "opacity": 0,
+                                  "fill": "#6b7484",
+                                  "content": "⧉",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "JYDef",
+                                  "name": "默认会话删除",
+                                  "opacity": 0,
+                                  "fill": "#6b7484",
+                                  "content": "✕",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "jpE62",
+                              "name": "悬停删除的会话",
+                              "width": "fill_container",
+                              "fill": "#1a1e26",
+                              "cornerRadius": 8,
+                              "stroke": "#00000000",
+                              "strokeWidth": 1,
+                              "gap": 8,
+                              "padding": [
+                                9,
+                                10
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "BhRCP",
+                                  "name": "悬停删除的会话文字",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "r3nRX6",
+                                      "name": "悬停删除的会话名称",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "新会话",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "G7Rum3",
+                                      "name": "悬停删除的会话元信息",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "— · 0 条 · 并行1",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Xdl7W",
+                                  "name": "悬停删除的会话复制",
+                                  "fill": "#6b7484",
+                                  "content": "⧉",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "rRNul",
+                                  "name": "悬停删除的会话删除",
+                                  "fill": "#f0685f",
+                                  "content": "✕",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "HpIOh",
+                      "name": "会话列表状态说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "上：选中 + 悬停；中：默认；下：删除悬停。操作按钮仅悬停时出现，不触发行点击。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Q4ZEV",
+                      "name": "会话标题与元信息",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "标题为空显示「新会话」，长标题单行省略；元信息显示本地时间、消息条数与并行数。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vrCcu",
+                      "name": "无历史会话示例",
+                      "width": 236,
+                      "fill": "#12151b",
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Wfix4",
+                          "name": "空侧栏标题",
+                          "context": "div",
+                          "width": "fill_container",
+                          "stroke": "#20242d",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            12,
+                            14,
+                            13,
+                            14
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "t96IBI",
+                              "name": "历史会话",
+                              "context": "b",
+                              "fill": "#98a2b3",
+                              "content": "历史会话",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "letterSpacing": 0.6
+                            },
+                            {
+                              "type": "frame",
+                              "id": "uiMFY",
+                              "name": "+ 新建",
+                              "context": "button",
+                              "height": 24.59,
+                              "fill": "#242a35",
+                              "cornerRadius": 6,
+                              "layout": "vertical",
+                              "padding": [
+                                3,
+                                8
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Nw3RE",
+                                  "name": "文本内容",
+                                  "fill": "#e8ebf0",
+                                  "content": "+ 新建",
+                                  "lineHeight": 1.55,
+                                  "textAlign": "center",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Xn1Bx",
+                          "name": "历史会话空态",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": [
+                            24,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CKubh",
+                              "name": "没有会话提示",
+                              "fill": "#6b7484",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "还没有会话\n点上方「+ 新建」开始",
+                              "lineHeight": 1.8,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g2QNDf",
+                  "name": "打开历史会话详情",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "m23RC",
+                      "name": "历史会话回放示例",
+                      "width": "fill_container",
+                      "fill": "#0f1115",
+                      "cornerRadius": 12,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "B3FbJZ",
+                          "name": "历史会话文档回填",
+                          "width": "fill_container",
+                          "fill": "#12151b",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JSsIb",
+                              "name": "打开历史会话 · URI 命中已加载列表",
+                              "fill": "#98a2b3",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "打开历史会话 · URI 命中已加载列表",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "JbVe4",
+                              "name": "回填后的文档选择",
+                              "context": "div",
+                              "width": 520,
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "R7ZPEH",
+                                  "name": "当前文档下拉",
+                                  "context": "input",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": 37.69,
+                                  "fill": "#12151b",
+                                  "cornerRadius": 8,
+                                  "stroke": "#272c37",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "padding": [
+                                    7,
+                                    10
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "UlcyU",
+                                      "name": "文本内容",
+                                      "fill": "#e8ebf0",
+                                      "content": "console-ui.pen ·当前",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "KztIq",
+                                      "name": "文档选择箭头",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "chevron-down",
+                                      "library": "lucide",
+                                      "fill": "#98a2b3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "i3gn6Z",
+                                  "name": "列表",
+                                  "context": "button",
+                                  "height": 26.59,
+                                  "cornerRadius": 6,
+                                  "stroke": "#272c37",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "padding": [
+                                    4,
+                                    9
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "FsLqq",
+                                      "name": "文本内容",
+                                      "fill": "#98a2b3",
+                                      "content": "手动…",
+                                      "lineHeight": 1.55,
+                                      "textAlign": "center",
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ajhHr",
+                                  "name": "⟳ 文档",
+                                  "context": "button",
+                                  "height": 26.59,
+                                  "cornerRadius": 6,
+                                  "stroke": "#272c37",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "padding": [
+                                    4,
+                                    9
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "D0xKs",
+                                      "name": "文本内容",
+                                      "fill": "#98a2b3",
+                                      "content": "⟳ 文档",
+                                      "lineHeight": 1.55,
+                                      "textAlign": "center",
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "w0WBv",
+                          "name": "历史用量摘要",
+                          "width": "fill_container",
+                          "fill": "#171a21",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            10,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iWmU2",
+                              "name": "用量行",
+                              "width": "fill_container",
+                              "gap": 28,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "PVzkO",
+                                  "name": "工作用时",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Xeajb",
+                                      "name": "工作用时标签",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "工作用时",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Gho3C",
+                                      "name": "工作用时数值",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "1 分 12 秒",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "EQNhj",
+                                  "name": "输入 Token",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "mNyyY",
+                                      "name": "输入 Token标签",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "输入 Token",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "K1TWP7",
+                                      "name": "输入 Token数值",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "2.4k",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "oXf6P",
+                                  "name": "输出 Token",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "E4FCS",
+                                      "name": "输出 Token标签",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "输出 Token",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "t80fO",
+                                      "name": "输出 Token数值",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "860",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "X55bO",
+                              "name": "用量行",
+                              "width": "fill_container",
+                              "gap": 28,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "w3VF42",
+                                  "name": "缓存读取",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Y10BI",
+                                      "name": "缓存读取标签",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "缓存读取",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "CEtQa",
+                                      "name": "缓存读取数值",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "0",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jTDL4",
+                                  "name": "已用上下文",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "xkOSb",
+                                      "name": "已用上下文标签",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "已用上下文",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "zRkW1",
+                                      "name": "已用上下文数值",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "2.4k",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "X1pBQ",
+                                  "name": "模型轮次",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "L3lPpB",
+                                      "name": "模型轮次标签",
+                                      "fill": "#6b7484",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "模型轮次",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "uCgCK",
+                                      "name": "模型轮次数值",
+                                      "fill": "#e8ebf0",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "2",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OMu8p",
+                          "name": "历史消息回放",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 18,
+                          "padding": [
+                            18,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "E9lGr",
+                              "name": "历史用户消息",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "end",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "EO3g4",
+                                  "name": "历史上下文 chip",
+                                  "fill": "#20252e",
+                                  "cornerRadius": 20,
+                                  "stroke": "#272c37",
+                                  "strokeWidth": 1,
+                                  "gap": 12,
+                                  "padding": [
+                                    3,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "qVS3H",
+                                      "name": "只读历史上下文",
+                                      "fill": "#e8ebf0",
+                                      "content": "🎯 文档与会话",
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "y0gFU",
+                                  "name": "历史用户气泡",
+                                  "fill": "#243050",
+                                  "cornerRadius": [
+                                    14,
+                                    14,
+                                    4,
+                                    14
+                                  ],
+                                  "stroke": "#33456e",
+                                  "strokeWidth": 1,
+                                  "layout": "vertical",
+                                  "gap": 12,
+                                  "padding": [
+                                    10,
+                                    14
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "H9Xl5",
+                                      "name": "示例历史请求",
+                                      "fill": "#e8ebf0",
+                                      "content": "读取现有容器，补全文档交互状态。",
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PoVFR",
+                              "name": "历史助手消息",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YyUHR",
+                                  "name": "历史助手消息头",
+                                  "fill": "#98a2b3",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "A   gpt-4o   · 1 分 12 秒 · 2 轮",
+                                  "lineHeight": 1.55,
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yJwOA",
+                                  "name": "示例历史回复",
+                                  "fill": "#e8ebf0",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "已读取画布中的现有容器。",
+                                  "lineHeight": 1.55,
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jQVjD",
+                                  "name": "历史折叠工具组",
+                                  "width": "fill_container",
+                                  "fill": "#12151b",
+                                  "cornerRadius": 10,
+                                  "stroke": "#272c37",
+                                  "strokeWidth": 1,
+                                  "layout": "vertical",
+                                  "gap": 12,
+                                  "padding": [
+                                    8,
+                                    12
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Q4azBW",
+                                      "name": "历史工具组标题",
+                                      "fill": "#98a2b3",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "▸  🔧 1 次工具调用",
+                                      "lineHeight": 1.55,
+                                      "fontFamily": "Noto Sans SC",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JEIdt",
+                          "name": "恢复的会话并行数",
+                          "width": "fill_container",
+                          "fill": "#171a21",
+                          "stroke": "#272c37",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 10,
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hkr6W",
+                              "name": "会话回放输入区说明",
+                              "fill": "#98a2b3",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "会话控制区节选",
+                              "lineHeight": 1.55,
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "CQ3Hi",
+                              "name": "会话级并行控件",
+                              "fill": "#20252e",
+                              "cornerRadius": 20,
+                              "stroke": "#272c37",
+                              "strokeWidth": 1,
+                              "gap": 12,
+                              "padding": [
+                                4,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "c2CHIQ",
+                                  "name": "并行数示例",
+                                  "fill": "#98a2b3",
+                                  "content": "并行   2  ⌄",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XMiSU",
+                              "name": "恢复的会话模型",
+                              "fill": "#20252e",
+                              "cornerRadius": 20,
+                              "stroke": "#272c37",
+                              "strokeWidth": 1,
+                              "gap": 12,
+                              "padding": [
+                                4,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "B9GO8",
+                                  "name": "历史模型选择示例",
+                                  "fill": "#98a2b3",
+                                  "content": "模型   gpt-4o  ⌄",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "hMwtd",
+                      "name": "历史回放恢复规则",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "成功读取后：替换消息、恢复历史上下文 chips 与工具折叠组、滚动至底部；用量取最后一条助手消息，没有 usage 时隐藏。并行数限制在 1–6。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u67Yl",
+                      "name": "历史回填的边界",
+                      "width": "fill_container",
+                      "fill": "#171a21",
+                      "cornerRadius": 8,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "U1dPHe",
+                          "name": "URI 回填与保留状态",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "URI 回填与保留状态",
+                          "lineHeight": 1.55,
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zWWqQ",
+                          "name": "历史 URI 匹配规则",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "在列表模式且 URI 命中选项 → 直接选中；否则转手动输入。历史 URI 为空则不改当前值。",
+                          "lineHeight": 1.55,
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "eh6o0",
+                          "name": "历史会话保留状态",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "打开会话不清空当前草稿与已附加上下文，也不自动刷新图层树；未单独展示加载中状态。",
+                          "lineHeight": 1.55,
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "cBa2i",
+                          "name": "历史模型回填",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "读取到历史 model 则选中；模型不在当前选项中会临时补入。无 model 时保留模型列表的选值。",
+                          "lineHeight": 1.55,
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Q1MD86",
+          "name": "新建复制与删除",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 16,
+          "children": [
+            {
+              "type": "frame",
+              "id": "DKeC9",
+              "name": "相关操作标题",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "BXVSO",
+                  "name": "相关操作",
+                  "fill": "#e8ebf0",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "相关操作",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 20,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "O50Np",
+                  "name": "操作状态说明",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "保持源码现有交互：不增加确认弹窗、撤销入口或独立成功提示。",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "uKnkV",
+              "name": "三种会话操作",
+              "width": "fill_container",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "IHNgP",
+                  "name": "新建会话行为",
+                  "width": "fill_container",
+                  "fill": "#171a21",
+                  "cornerRadius": 12,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "b0fUu",
+                      "name": "+ 新建",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "+ 新建",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jLoPu",
+                      "name": "新会话对话空态",
+                      "width": "fill_container",
+                      "fill": "#0f1115",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        24,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dDopQ",
+                          "name": "新会话提示",
+                          "fill": "#6b7484",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "新会话 · 输入即开始\n画布实时效果请在 pen.dev 官方 App 查看",
+                          "lineHeight": 1.8,
+                          "textAlign": "center",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ex36I",
+                      "name": "新建会话清理范围",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "清空会话 ID、已附加上下文与消息；隐藏用量条；并行数恢复全局默认，并重载历史列表。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "s43HH",
+                      "name": "新建会话保留范围",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "不清空 URI 或输入草稿；重建模型选项，旧选值仍在库中则保留。首条有效发送才落库，默认标题取首条输入前 40 个字符。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qZQWV",
+                  "name": "复制会话 ID 行为",
+                  "width": "fill_container",
+                  "fill": "#171a21",
+                  "cornerRadius": 12,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "du61R",
+                      "name": "⧉ 复制会话 ID",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "⧉ 复制会话 ID",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EaoQM",
+                      "name": "复制按钮反馈序列",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "pTSwk",
+                          "name": "悬停可见",
+                          "width": "fill_container",
+                          "fill": "#12151b",
+                          "cornerRadius": 8,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": [
+                            8,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IMRi0",
+                              "name": "悬停可见图标",
+                              "fill": "#6b7484",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "⧉",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 22,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zHzdt",
+                              "name": "悬停可见标注",
+                              "fill": "#98a2b3",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "悬停可见",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MhZyt",
+                          "name": "复制成功",
+                          "width": "fill_container",
+                          "fill": "#12151b",
+                          "cornerRadius": 8,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": [
+                            8,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "EfKIO",
+                              "name": "复制成功图标",
+                              "fill": "#37c978",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "✓",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 22,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FZgs2",
+                              "name": "复制成功标注",
+                              "fill": "#98a2b3",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "复制成功",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lJsiM",
+                          "name": "复制失败",
+                          "width": "fill_container",
+                          "fill": "#12151b",
+                          "cornerRadius": 8,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": [
+                            8,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JzY8X",
+                              "name": "复制失败图标",
+                              "fill": "#6b7484",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "✕",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 22,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UQZGf",
+                              "name": "复制失败标注",
+                              "fill": "#98a2b3",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "复制失败",
+                              "lineHeight": 1.55,
+                              "textAlign": "center",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "KLOsg",
+                      "name": "复制恢复时间",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "复制内容是会话 ID，不是聊天内容。反馈显示 1.2 秒后恢复「⧉」；成功使用绿色，失败沿用原有灰色。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Mn9b6",
+                      "name": "复制成功与失败日志",
+                      "width": "fill_container",
+                      "fill": "#12151b",
+                      "cornerRadius": 8,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 5,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oVDom",
+                          "name": "已复制会话 ID: 7f2c…",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "已复制会话 ID: 7f2c…",
+                          "lineHeight": 1.55,
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "sQLqZ",
+                          "name": "复制失败",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "复制失败",
+                          "lineHeight": 1.55,
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "O6Ka0s",
+                      "name": "日志示例说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "ID 在此仅作缩略示例；实际日志输出完整值。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qYriA",
+                  "name": "删除会话行为",
+                  "width": "fill_container",
+                  "fill": "#171a21",
+                  "cornerRadius": 12,
+                  "stroke": "#272c37",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sy7Nw",
+                      "name": "✕ 删除",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "✕ 删除",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "k37Sn",
+                      "name": "直接删除提醒",
+                      "width": "fill_container",
+                      "fill": "#12151b",
+                      "cornerRadius": 8,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SUUrG",
+                          "name": "没有删除确认",
+                          "fill": "#e6a53a",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "点击即请求删除 · 无二次确认",
+                          "lineHeight": 1.55,
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "A5kjJ",
+                      "name": "删除后的行为",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "删除当前会话 → 进入新会话空态。\n删除其他会话 → 仅重载侧栏列表。\n没有撤销 / 回收站，也没有成功 toast。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Hl0Cq",
+                      "name": "删除错误日志",
+                      "width": "fill_container",
+                      "fill": "#12151b",
+                      "cornerRadius": 8,
+                      "stroke": "#272c37",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 5,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "o9QO3P",
+                          "name": "删除失败: 错误详情",
+                          "fill": "#98a2b3",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "删除失败: 错误详情",
+                          "lineHeight": 1.55,
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "iKaT4",
+                      "name": "删除返回值边界",
+                      "fill": "#e6a53a",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "注意：后端返回 200 {ok:false} 时，前端仍按成功分支处理，不检查 ok。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "qn2FL",
+          "name": "请求失败与实际反馈",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 12,
+          "children": [
+            {
+              "type": "text",
+              "id": "Jeytk",
+              "name": "失败与加载状态",
+              "fill": "#e8ebf0",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "失败与加载状态",
+              "lineHeight": 1.55,
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 20,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "j20hT",
+              "name": "请求状态对照表",
+              "width": "fill_container",
+              "fill": "#12151b",
+              "cornerRadius": 10,
+              "stroke": "#272c37",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "P0cD4",
+                  "name": "文档请求中",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CrFqS",
+                      "name": "文档请求中名称",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "文档请求中",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Ck5KK",
+                      "name": "文档请求中结果",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "保留原界面；无 spinner、禁用按钮或加载文案。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "I1lAA",
+                  "name": "会话列表失败",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JyKXQ",
+                      "name": "会话列表失败名称",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "会话列表失败",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "saBQC",
+                      "name": "会话列表失败结果",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "日志「会话列表失败: …」；原列表保留，首次失败可能是空白。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fa2LO",
+                  "name": "打开会话失败",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "np8LR",
+                      "name": "打开会话失败名称",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "打开会话失败",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cWYsA",
+                      "name": "打开会话失败结果",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "先切换 CURRENT 与高亮；日志「打开会话失败: …」，旧消息仍在，不回滚选中。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "G29Kp",
+                  "name": "图层刷新失败",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PpYyx",
+                      "name": "图层刷新失败名称",
+                      "fill": "#e8ebf0",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "图层刷新失败",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "uz3aX",
+                      "name": "图层刷新失败结果",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "日志「刷新失败: …」；保留原图层树，无 URI 行内错误提示。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "FF0iI",
+          "name": "源码边界与未覆盖项",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 14,
+          "children": [
+            {
+              "type": "text",
+              "id": "CvhHo",
+              "name": "必须保留的源码边界",
+              "fill": "#e8ebf0",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "必须保留的源码边界",
+              "lineHeight": 1.55,
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 20,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "l4YoNb",
+              "name": "边界说明表",
+              "width": "fill_container",
+              "fill": "#12151b",
+              "cornerRadius": 10,
+              "stroke": "#272c37",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "izE6N",
+                  "name": "会话绑定的文档",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pHQHc",
+                      "name": "会话绑定的文档标题",
+                      "fill": "#e6a53a",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "会话绑定的文档",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "HTV5t",
+                      "name": "会话绑定的文档说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "修改顶部 URI 不会改写已有会话的非空 uri；后续执行仍使用会话保存的 URI。需要新文档会话时先选择 URI，再「+ 新建」。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z5UElK",
+                  "name": "并行数与模型热改",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ZKxyU",
+                      "name": "并行数与模型热改标题",
+                      "fill": "#e6a53a",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "并行数与模型热改",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u4xsn",
+                      "name": "并行数与模型热改说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "并行数 / 模型的 PATCH 被 api() 错发成 POST，当前接口返回 not found；日志分别为「保存并行数失败: not found」「保存会话模型失败: not found」。下次发送仍携带当前选值。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IvIEt",
+                  "name": "模型持久化边界",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TOXrO",
+                      "name": "模型持久化边界标题",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "模型持久化边界",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "H5i4Tf",
+                      "name": "模型持久化边界说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "当前服务端处理已有会话的新消息时，会保存 parallelAgents，但不更新已有 sess.model；模型即时切换不能等同于历史元数据已保存。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cPQue",
+                  "name": "执行中的会话操作",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "HfDQZ",
+                      "name": "执行中的会话操作标题",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "执行中的会话操作",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ELkso",
+                      "name": "执行中的会话操作说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "发送中仅禁用发送按钮；新建、切换和删除仍可点，且不会主动中止请求。本页不虚构「处理中锁定」或中止确认。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "govx9",
+                  "name": "文档来源与刷新",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "eopJO",
+                      "name": "文档来源与刷新标题",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "文档来源与刷新",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qm1Vi",
+                      "name": "文档来源与刷新说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "服务端优先读取 Pen 的 desktop-tabs.json，失败再用 get_app_state 取活动 URI；均不可用则空列表。新建 / 打开历史 / 列表刷新本身不刷新图层树。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WqG7d",
+                  "name": "历史记录与中断",
+                  "width": "fill_container",
+                  "stroke": "#20242d",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 20,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lWr24",
+                      "name": "历史记录与中断标题",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": 164,
+                      "content": "历史记录与中断",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "KgyFN",
+                      "name": "历史记录与中断说明",
+                      "fill": "#98a2b3",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "记录默认存在 .data/sessions/<id>.json，按 updatedAt 倒序，跳过损坏文件；每步保存助手 checkpoint。可回放部分记录，无专用「中断恢复」按钮。",
+                      "lineHeight": 1.55,
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "c8gkk",
+              "name": "交付边界与源码索引",
+              "width": "fill_container",
+              "stroke": "#272c37",
+              "strokeWidth": {
+                "top": 1
+              },
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                16,
+                0
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "hDxuG",
+                  "name": "不虚构的界面功能",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "未实现，不绘制：会话搜索 / 重命名 / 批量删除 / 导入导出 / 删除确认 / 撤销；后端有 PATCH title 不代表界面有重命名入口。",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "TTH2w",
+                  "name": "不在本容器覆盖的范围",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "本页未展开：设置与模型库管理、完整发送 / SSE / 工具详情、图层上下文与日志面板、移动端；未进行真实会话删除或外部模型调用。",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "p37v7x",
+                  "name": "源码索引",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "依据：index.html · css/style.css · js/documents.js · sessions.js · app.js · util.js · chat.js · render.js · config.js · context.js · src/server.mjs · store.mjs",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "ly5AC",
+                  "name": "字体说明",
+                  "fill": "#98a2b3",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "画布使用 Noto Sans SC / JetBrains Mono 替代工具不支持的 Segoe UI / Consolas；颜色、尺寸密度与控件圆角沿用主界面。",
+                  "lineHeight": 1.55,
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "frame",

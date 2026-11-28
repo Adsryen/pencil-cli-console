@@ -2,7 +2,7 @@
 // 工具 = ① pen.dev MCP 全量工具（运行时从 tools/list 自动暴露，pen.dev 加了新工具会自动继承）
 //        ② 本地自研工具（screenshot 便捷封装 + read_file/list_dir/find_files/write_file/delete_file/run_shell）
 // api key 仅在内存中随请求发给中转站，绝不落盘/打印。
-import { callTool, textOf, imagesOf, listTools } from './mcp.mjs';
+import { callTool, textOf, imagesOf, listTools, printOf } from './mcp.mjs';
 import { callModel } from './providers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,6 +59,7 @@ const SYSTEM = `你是 pen.dev 画布上的设计 agent，通过工具直接创�
 - 画布：用 execute 写 JavaScript 片段（Insert/Update/Get/Replace/FindEmptySpace/Print/TakeScreenshot）；每加节点设 name、不要设 id；新根框用 placeholder:true，做完 Update 去掉；每完成一个区块就 screenshot 自查布局/溢出/对比度并直接修。
 - 遵循 pen.dev schema：不支持百分比/vh/calc；text 必须有 fill 才可见；layout 只在 frame 上。
 - 并行：需要多方案对比时用 spawn_agents 扇出多个内置 agent（不受套餐并发限制），各自给 containerNodes。
+- 等待子 agent：spawn_agents 只负责启动，pen.dev 不回报子 agent 的完成/中断状态。调用 spawn_agents 后，必须接着调用 wait_canvas 轮询画布直到稳定，再判断完成并继续；不要假设子 agent 已结束，也不要停下来等用户人工告知进度。
 - 本地文件：用户给出本地路径或要求"照现有代码复现 UI"时，先用 list_dir / find_files / read_file 去看项目源码，不要说读不了；需要产出/修改文件时用 write_file，删除用 delete_file（仅限允许的根目录内，禁删目录）。
 - 命令：run_shell 只按 argv 执行单个白名单命令（不经 shell，没有管道/重定向/PowerShell；解释器与破坏性命令被禁止）。要跑测试/构建优先用 read_file/write_file 与 pen.dev 工具，不要试图用 shell 拼复杂语句。
 - 其它 pen.dev 能力（get_style 取风格、save 保存、open_canvas 打开文档、start_task 起任务、browser 浏览器）都可直接调用。`;
@@ -71,6 +72,7 @@ const LOCAL_TOOLS = [
   { type: 'function', function: { name: 'find_files', description: '递归查找匹配扩展名的文件（如 tsx,css,js），自动跳过 node_modules/.git 等。', parameters: { type: 'object', properties: { dir: { type: 'string', description: '起始目录绝对路径' }, ext: { type: 'string', description: '逗号分隔扩展名；留空列全部' }, max: { type: 'number', description: '最多返回条数，默认 200' } }, required: ['dir'] } } },
   { type: 'function', function: { name: 'write_file', description: '写入/覆盖本机文本文件（UTF-8）。仅限允许的根目录内；append=true 追加。用于生成代码或修改文件。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' }, content: { type: 'string', description: '要写入的内容' }, append: { type: 'boolean', description: '是否追加，默认覆盖' } }, required: ['path', 'content'] } } },
   { type: 'function', function: { name: 'delete_file', description: '删除本机单个文件（仅限允许根目录内，禁止删除目录）。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' } }, required: ['path'] } } },
+  { type: 'function', function: { name: 'wait_canvas', description: '轮询当前画布指纹（节点数）直到一段时间不再变化，用于判断 spawn_agents 扇出的子 agent 是否已完成/空闲。pen.dev 无 agent 状态 API，这是基于画布活动的推断。', parameters: { type: 'object', properties: { stableMs: { type: 'number', description: '连续多少毫秒无变化判定完成，默认 6000' }, timeoutMs: { type: 'number', description: '最长等待毫秒，默认 180000' } } } } },
 ];
 if (!SHELL_DISABLED) {
   LOCAL_TOOLS.push({ type: 'function', function: { name: 'run_shell', description: '以 argv 方式直接运行【单个白名单命令】（不经任何 shell：无管道/重定向/PowerShell/cmd，杜绝注入）。command=程序名，args=参数数组。仅白名单命令；解释器(node/python/powershell等)、破坏性(rm/del)、网络(curl)、构建(npm/make)命令被拒。', parameters: { type: 'object', properties: { command: { type: 'string', description: '可执行程序名，如 git / ls / node 的白名单项' }, args: { type: 'array', items: { type: 'string' }, description: '参数数组（不要用 shell 语法）' }, cwd: { type: 'string', description: '工作目录（可选，须在允许根内）' } }, required: ['command'] } } });
@@ -117,6 +119,24 @@ async function execArgv(prog, args, cwd) {
     cp.on('error', (e) => { done = true; clearTimeout(timer); resolve({ code: -1, stdout: so, stderr: se + 'ERROR: ' + (e.message || e) }); });
     cp.on('close', (c) => { done = true; clearTimeout(timer); resolve({ code: c, stdout: so, stderr: se }); });
   });
+}
+
+// 轮询画布节点数指纹直到稳定（pen.dev 无 agent 状态 API，用画布活动推断子 agent 是否结束）
+export async function waitCanvas(uri, { stableMs = 6000, timeoutMs = 180000 } = {}) {
+  stableMs = Math.min(Math.max(stableMs, 2000), 60000);
+  timeoutMs = Math.min(timeoutMs || 180000, 600000);
+  const pollMs = Math.max(2000, Math.min(stableMs, 4000));
+  const deadline = Date.now() + timeoutMs;
+  const fp = async () => { const o = await callTool('execute', { uri, input: 'Print(Get(document,(n)=>n.id).length)' }); return printOf(o).trim().split(/\r?\n/).pop().trim(); };
+  let last, lastChange = Date.now(), count = '?';
+  try { last = await fp(); count = last; } catch (e) { return { status: 'error', count, message: 'WATCH ERROR: ' + (e.message || e) }; }
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, pollMs));
+    let cur; try { cur = await fp(); } catch (e) { return { status: 'error', count, message: 'WATCH ERROR: ' + (e.message || e) }; }
+    if (cur !== last) { last = cur; count = cur; lastChange = Date.now(); }
+    else if (Date.now() - lastChange >= stableMs) return { status: 'stable', count, message: `节点数 ${count}，连续 ${Math.round(stableMs / 1000)}s 无变化 → 子 agent 大概率已完成/空闲` };
+  }
+  return { status: 'timeout', count, message: `超时 ${Math.round(timeoutMs / 1000)}s：节点数 ${count}，画布仍在变化或子 agent 未结束` };
 }
 
 // 单个工具调用 -> 本地处理 或 MCP 转发（导出供测试）
@@ -186,6 +206,7 @@ export async function runTool(tc, uri) {
       const out = (r.stdout || '') + (r.stderr ? (r.stdout ? '\n' : '') + '[stderr]\n' + r.stderr : '');
       return { content: (out || '(无输出)') + `\n[exit ${r.code}]`, error: r.code !== 0 && r.code !== -1 ? false : r.code === -1 };
     }
+    case 'wait_canvas': { const r = await waitCanvas(uri, a); return { content: r.message, error: r.status === 'error' }; }
     default: return forwardMcp(tc.name, a, uri);
   }
 }

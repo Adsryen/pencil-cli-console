@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { callTool, textOf, imagesOf, printOf, getMcpConfig, setMcpConfig, MCP_PRESETS, defaultMcpConfig } from './mcp.mjs';
-import { runAgent, loadSkill } from './agent.mjs';
+import { runAgent, loadSkill, waitCanvas } from './agent.mjs';
 import { providerList, fetchModels } from './providers.mjs';
 import { listSessions, getSession, createSession, saveSession, deleteSession, textHistory } from './store.mjs';
 
@@ -284,6 +284,13 @@ const server = http.createServer(async (req, res) => {
       if (!base || !key) return json(res, 400, { error: '需要 base 与 key 才能获取模型列表' });
       try { return json(res, 200, { models: await fetchModels(provider, base, key) }); }
       catch (e) { return json(res, 502, { error: String(e && e.message || e) }); }
+    }
+
+    // 监控画布活动：轮询节点数直到稳定，用于判断子 agent 是否结束（无状态 API 的推断）
+    if (req.method === 'POST' && pathname === '/api/wait') {
+      const b = await readBody(req);
+      const r = await waitCanvas(String(b.uri || ''), { stableMs: b.stableMs, timeoutMs: b.timeoutMs });
+      return json(res, 200, r);
     }
 
     // 「指定组件」数据源：当前选中节点 + 可复用组件
