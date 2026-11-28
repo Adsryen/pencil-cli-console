@@ -69,7 +69,7 @@ const probe = await send('Runtime.evaluate', {
     providerOptions:document.querySelectorAll('#m_provider option').length,
     presetOptions:document.querySelectorAll('#p_preset option').length,
     parOptions:document.querySelectorAll('#parN option').length,
-    gSysExists:!!q('#g_sys'), treeOrFrames:document.querySelectorAll('#frames .tnode').length,
+    gSysExists:!!q('#g_sys'), treeRows:document.querySelectorAll('#treeBox .trow2').length, compItems:document.querySelectorAll('#compList .citem').length, compSearch:!!q('#compSearch'),
     leftoverTemplate:document.body.innerText.includes('每路任务')||document.body.innerText.includes('发起并行'),
   };})()`,
 });

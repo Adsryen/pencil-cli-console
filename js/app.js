@@ -22,6 +22,7 @@ $('#uri').onchange=refresh;
 $('#uriManual').addEventListener('keydown',e=>{if(e.key==='Enter')refresh();});
 $('#attachSel').onclick=attachSelected;
 $('#monitor').onclick=monitorCanvas;
+$('#compSearch').addEventListener('input',renderComponents);
 $('#cfgBtn').onclick=()=>openCfg('model');$('#cfgClose').onclick=closeCfg;$('#cfgSave').onclick=saveAll;$('#mcpTest').onclick=testMcp;
 $$('#cfgModal .tab').forEach(el=>el.onclick=()=>switchTab(el.dataset.tab));
 $('#cfgModal').onclick=e=>{if(e.target.id==='cfgModal')closeCfg();};

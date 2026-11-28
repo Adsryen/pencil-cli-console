@@ -59,8 +59,18 @@
   </section>
 
   <section class="right">
-    <div class="card"><h2>图层树<span class="n" id="fcount"></span></h2><div class="flist" id="frames"></div></div>
-    <div class="card"><h2>日志</h2><div id="log"></div></div>
+    <div class="rpanel layers">
+      <div class="rp-hd"><div class="rp-title">图层浏览</div><div class="rp-sub" id="treeSub">—</div></div>
+      <div class="rp-scroll" id="treeBox"></div>
+    </div>
+    <div class="rp-divider">──── ⋮⋮ ────</div>
+    <div class="rpanel comps">
+      <div class="rp-hd"><div class="rp-title">Pencil 组件</div><div class="rp-sub">当前文档 / 已连接组件库</div></div>
+      <input id="compSearch" class="rp-search" placeholder="⌕ 搜索名称或组件类型">
+      <div class="rp-scroll" id="compList"></div>
+      <div class="rp-foot">组件库 · 点击 ＋ 添加到对话上下文</div>
+    </div>
+    <details class="rp-log"><summary>运行日志</summary><div id="log"></div></details>
   </section>
 </main>
 
@@ -117,5 +127,6 @@
 <script src="js/config.js"></script>
 <script src="js/slash.js"></script>
 <script src="js/mention.js"></script>
+<script src="js/panels.js"></script>
 <script src="js/app.js"></script>
 </body></html>

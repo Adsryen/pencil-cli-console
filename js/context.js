@@ -22,10 +22,4 @@ function startMonitor(opts={}){const el=$('#monitorStat');if(!el)return;stopMoni
   },3000);
 }
 function monitorCanvas(){startMonitor();}
-/* ---------- 图层树（像 pen.dev 官方「图层」面板；点 🎯 挂为上下文） ---------- */
-let TREES=[];
-const NODE_IC={frame:'🗂',text:'🅣',shape:'⬠',image:'🖼',group:'📁',ref:'🧩',variants:'🎛',path:'✒',svg:'🧬',icon:'★'};
-async function refresh(){try{const j=await api('/api/tree?uri='+encodeURIComponent(uri()));TREES=j.nodes||[];$('#fcount').textContent=TREES.length;renderTree();}catch(e){log('刷新失败: '+e.message);}}
-function renderTree(){const g=$('#frames');if(!TREES.length){g.innerHTML='<small>（无图层，画布为空）</small>';return;}
-  g.innerHTML=TREES.map(n=>`<div class="tnode" style="padding-left:${Math.max(0,(n.d-1))*14}px" title="${esc(n.t)} · ${esc(n.id)}"><span class="tic">${NODE_IC[n.t]||'▫'}</span><span class="tnm">${esc(n.n||'(未命名)')}</span><span class="att" data-att="${esc(n.id)}" data-nm="${esc(n.n||'')}" data-t="${esc(n.t)}" title="挂为上下文">🎯</span></div>`).join('');
-  g.querySelectorAll('[data-att]').forEach(a=>a.onclick=()=>{attach({id:a.dataset.att,name:a.dataset.nm,type:a.dataset.t});log('已挂图层 '+(a.dataset.nm||a.dataset.att));});}
+/* 图层树 + 组件库渲染见 panels.js */

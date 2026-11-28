@@ -5,3 +5,6 @@ dist/
 .data/
 .trae/
 AGENTS.md
+design/shots/
+design/exports/
+args.json
