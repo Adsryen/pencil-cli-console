@@ -630,10 +630,10 @@
                             {
                               "type": "text",
                               "id": "UO3QT",
-                              "name": "未配置",
+                              "name": "已配置",
                               "context": "span",
                               "fill": "#98a2b3",
-                              "content": "未配置",
+                              "content": "已配置",
                               "lineHeight": 1.55,
                               "fontFamily": "Inter",
                               "fontSize": 12,
