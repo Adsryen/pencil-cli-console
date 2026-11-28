@@ -52,6 +52,21 @@ Three moving parts:
 2. **`spawn_agents` fan-out.** The console exposes pen.dev's built-in multi-agent primitive as-is: a config array of `{ prompt, containerNodes }` entries, executed in parallel by pen.dev's own agents.
 3. **Your own agent loop.** `/api/chat` runs a classic tool-calling loop against your relay: the model receives a design-agent system prompt plus pen.dev's skill documentation, may call up to 28 steps of tools per turn, and tool screenshots are returned as image parts for vision models.
 
+## Project structure
+
+```
+index.html            page skeleton (links css/style.css and js/*.js)
+css/style.css         styles
+js/                   frontend modules (classic scripts sharing global scope)
+  util.js state.js render.js sessions.js context.js chat.js documents.js config.js app.js
+src/                  backend modules
+  server.mjs agent.mjs mcp.mjs providers.mjs store.mjs
+tools/mcp_call.mjs    debug MCP caller
+test/                 test_providers.mjs (unit), e2e.mjs (headless Chrome CDP end-to-end)
+design/               this project's own pen.dev design file
+.data/                runtime data (sessions/config), git-ignored
+```
+
 ## Requirements
 
 - **Node.js ≥ 22** (ES modules + global `fetch`).
@@ -72,7 +87,7 @@ set PEN_MCP_EXE=C:\path\to\mcp-server-windows-x64.exe   # Windows cmd
 npm start
 ```
 
-Then open **http://127.0.0.1:8790** in your browser. There is no `npm install` step to wait for — the project has zero dependencies (`npm start` just runs `node server.mjs`).
+Then open **http://127.0.0.1:8790** in your browser. There is no `npm install` step to wait for — the project has zero dependencies (`npm start` just runs `node src/server.mjs`).
 
 ## Configuration
 
@@ -93,6 +108,8 @@ All three relay settings persist in `localStorage` and are reloaded on page open
 | `GET` | `/api/state?uri=` | — | `{ appState: string, frames: [{ id, name }] }` — top-level frames for container selection (no images) |
 | `POST` | `/api/execute` | `{ uri, input }` | `{ text, prints, images }` — raw canvas DSL execution |
 | `POST` | `/api/spawn` | `{ uri, config: [{ prompt, containerNodes: [id] }] }` | `{ text }` — fans out N built-in agents; not limited by the plan's chat parallel cap |
+| `GET` | `/api/documents` | — | `{ documents: [{ name, uri, active }] }` — the .pen tabs currently open in the pen.dev desktop app (from desktop-tabs.json, falls back to the active document), powering the document dropdown |
+| `GET` | `/css/*`, `/js/*` | — | Static asset serving (the frontend is split into `css/style.css` and `js/*.js`), with path-traversal protection and correct MIME |
 | `GET` | `/api/skill?force=1` | — | `{ chars, preview }` — pen.dev skill docs loaded into the system prompt (`force=1` re-reads) |
 | `GET` | `/api/sessions` | — | `{ sessions: [{ id, title, createdAt, updatedAt, model, uri, messageCount }] }` |
 | `POST` | `/api/sessions` | `{ title?, model?, uri? }` | the created session object |
@@ -117,7 +134,7 @@ All three relay settings persist in `localStorage` and are reloaded on page open
 | Empty frames / no document | Open a `.pen` file in the desktop app, then refresh `/api/state` |
 | Model returns 4xx / "模型 HTTP …" | Relay base URL wrong, key invalid, or the model does not support function calling — try a tool-capable model |
 | Agent ignores screenshots | Model lacks vision support; switch to a multimodal model on your relay |
-| `EADDRINUSE` on 8790 | Another instance (or app) holds the port — stop it or change `PORT` in `server.mjs` |
+| `EADDRINUSE` on 8790 | Another instance (or app) holds the port — stop it or change `PORT` in `src/server.mjs` |
 | Skill preview empty | Check the desktop app is connected, then `GET /api/skill?force=1` to force a reload |
 
 ## Disclaimer

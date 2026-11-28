@@ -52,6 +52,21 @@ pen.dev 是一款优秀的 AI 原生设计工具，但实践中有两处限制�
 2. **`spawn_agents` 扇出。** 控制台原样暴露 pen.dev 的内置多 agent 原语：一个 `{ prompt, containerNodes }` 配置数组，由 pen.dev 自己的 agent 并行执行。
 3. **你自己的 agent 循环。** `/api/chat` 对你的中转站跑一个经典工具调用循环：模型收到一份设计 agent 系统提示 + pen.dev 的技能文档，每轮最多调用 28 步工具，工具截图作为图片部分回喂给支持视觉的模型。
 
+## 项目结构
+
+```
+index.html            页面骨架（引用 css/style.css 与 js/*.js）
+css/style.css         样式
+js/                   前端模块（经典脚本，共享全局作用域）
+  util.js state.js render.js sessions.js context.js chat.js documents.js config.js app.js
+src/                  后端模块
+  server.mjs agent.mjs mcp.mjs providers.mjs store.mjs
+tools/mcp_call.mjs    调试用 MCP 调用器
+test/                 test_providers.mjs（单测）、e2e.mjs（无头 Chrome CDP 端到端）
+design/               本项目自身的 pen.dev 设计稿
+.data/                运行时数据（会话/配置），已 gitignore
+```
+
 ## 环境要求
 
 - **Node.js ≥ 22**（ES modules + 全局 `fetch`）。
@@ -72,7 +87,7 @@ set PEN_MCP_EXE=C:\path\to\mcp-server-windows-x64.exe   # Windows cmd
 npm start
 ```
 
-然后在浏览器打开 **http://127.0.0.1:8790**。没有需要等待的 `npm install` 步骤 —— 项目零依赖（`npm start` 只是运行 `node server.mjs`）。
+然后在浏览器打开 **http://127.0.0.1:8790**。没有需要等待的 `npm install` 步骤 —— 项目零依赖（`npm start` 只是运行 `node src/server.mjs`）。
 
 ## 配置
 
@@ -93,6 +108,8 @@ npm start
 | `GET` | `/api/state?uri=` | — | `{ appState: string, frames: [{ id, name }] }` —— 用于选容器的顶层框（不含图片） |
 | `POST` | `/api/execute` | `{ uri, input }` | `{ text, prints, images }` —— 原始画布 DSL 执行 |
 | `POST` | `/api/spawn` | `{ uri, config: [{ prompt, containerNodes: [id] }] }` | `{ text }` —— 扇出 N 个内置 agent；不受套餐 chat 并发上限约束 |
+| `GET` | `/api/documents` | — | `{ documents: [{ name, uri, active }] }` —— 读取 pen.dev 桌面 App 当前打开的 .pen 标签页（来自 desktop-tabs.json，缺失时回退活动文档），供顶部文档下拉选择 |
+| `GET` | `/css/*`、`/js/*` | — | 静态资源服务（前端已拆分为 `css/style.css` 与 `js/*.js`），含路径遍历防护与正确 MIME |
 | `GET` | `/api/skill?force=1` | — | `{ chars, preview }` —— 注入系统提示的 pen.dev 技能文档（`force=1` 重新读取） |
 | `GET` | `/api/sessions` | — | `{ sessions: [{ id, title, createdAt, updatedAt, model, uri, messageCount }] }` |
 | `POST` | `/api/sessions` | `{ title?, model?, uri? }` | 创建出的会话对象 |
@@ -117,7 +134,7 @@ npm start
 | 顶层框为空 / 无文档 | 在桌面 App 里打开一个 `.pen` 文件，再刷新 `/api/state` |
 | 模型返回 4xx / "模型 HTTP …" | 中转站 Base URL 不对、Key 无效，或模型不支持函数调用 —— 换一个支持工具调用的模型 |
 | agent 忽略截图 | 模型不支持视觉；在中转站换成多模态模型 |
-| 8790 端口 `EADDRINUSE` | 有另一个实例（或 App）占用端口 —— 关掉它，或在 `server.mjs` 改 `PORT` |
+| 8790 端口 `EADDRINUSE` | 有另一个实例（或 App）占用端口 —— 关掉它，或在 `src/server.mjs` 改 `PORT` |
 | 技能预览为空 | 确认桌面 App 已连接，然后 `GET /api/skill?force=1` 强制重载 |
 
 ## 免责声明
