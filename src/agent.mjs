@@ -58,8 +58,9 @@ const SYSTEM = `你是 pen.dev 画布上的设计 agent，通过工具直接创�
 规则：
 - 画布：用 execute 写 JavaScript 片段（Insert/Update/Get/Replace/FindEmptySpace/Print/TakeScreenshot）；每加节点设 name、不要设 id；新根框用 placeholder:true，做完 Update 去掉；每完成一个区块就 screenshot 自查布局/溢出/对比度并直接修。
 - 遵循 pen.dev schema：不支持百分比/vh/calc；text 必须有 fill 才可见；layout 只在 frame 上。
-- 并行（首选 run_parallel）：需要多路并行做真实工作时，用 run_parallel 给 tasks 数组（每项 label/prompt/containerNodes），控制台会并发跑 N 个独立 agent 循环、每路亲自 execute 干活，并回报每路真实的 done/error 与工具调用数——这是权威状态，不会"虚晃一枪报完成"。给每路不同 containerNodes 避免互相覆盖。
-- spawn_agents（备选/黑盒）：pen.dev 内置 agent 扇出，不回报状态。若用它，之后必须 wait_canvas 并按 status 判断：done 才算完成；idle（画布毫无变化）说明没产出，绝不能当完成，改为自己用 execute 完成或如实告知用户；timeout 表示仍在跑或卡住。不要凭"已启动"就报完成。
+- 并行（一律用 run_parallel）：需要多路并行且要掌握进度时，必须用 run_parallel（tasks 数组，每项 label/prompt/containerNodes）。它由控制台自己并发跑 N 个 agent 循环，回合会阻塞到全部 lane 真正结束，done/error 与工具数是权威的、不会因"思考停顿"误判。给每路不同 containerNodes 避免互相覆盖。
+- 不要用 spawn_agents 回报进度：它是 pen.dev 内置黑盒，MCP 不暴露其运行状态，pcc 无法知道它何时真正结束（画布停顿会被误判为完成）。仅在你确实不需要回报进度时才用；一旦用了，回合结束前必须 wait_canvas，且 status=idle/timeout 一律视为"未完成"，如实告知，绝不宣称完成。
+- 绝不在可能还有后台工作时把话说成"已完成"；不确定就说不确定，并说明"pcc 无法观测 pen.dev 内置 agent 状态"这一限制。
 - 本地文件：用户给出本地路径或要求"照现有代码复现 UI"时，先用 list_dir / find_files / read_file 去看项目源码，不要说读不了；需要产出/修改文件时用 write_file，删除用 delete_file（仅限允许的根目录内，禁删目录）。
 - 命令：run_shell 只按 argv 执行单个白名单命令（不经 shell，没有管道/重定向/PowerShell；解释器与破坏性命令被禁止）。要跑测试/构建优先用 read_file/write_file 与 pen.dev 工具，不要试图用 shell 拼复杂语句。
 - 其它 pen.dev 能力（get_style 取风格、save 保存、open_canvas 打开文档、start_task 起任务、browser 浏览器）都可直接调用。`;
@@ -124,10 +125,10 @@ async function execArgv(prog, args, cwd) {
 
 // 轮询画布节点数指纹：区分"先变化后稳定(done)" / "启动窗口内毫无变化(idle=没干活)" / "超时(timeout)"。
 // pen.dev 无 agent 状态 API，这是基于画布活动的推断；关键改进是绝不把"没变化"当成"完成"。
-export async function waitCanvas(uri, { stableMs = 15000, timeoutMs = 120000, startupMs = 25000 } = {}) {
-  stableMs = Math.min(Math.max(stableMs, 4000), 60000);
-  timeoutMs = Math.min(timeoutMs || 120000, 300000);
-  startupMs = Math.min(Math.max(startupMs, 8000), timeoutMs);
+export async function waitCanvas(uri, { stableMs = 25000, timeoutMs = 300000, startupMs = 45000 } = {}) {
+  stableMs = Math.min(Math.max(stableMs, 8000), 90000);
+  timeoutMs = Math.min(timeoutMs || 300000, 600000);
+  startupMs = Math.min(Math.max(startupMs, 15000), timeoutMs);
   const pollMs = 3000;
   const start = Date.now();
   const deadline = start + timeoutMs;

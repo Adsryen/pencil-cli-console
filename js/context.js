@@ -7,7 +7,7 @@ async function attachSelected(){try{const j=await api('/api/selection');const se
 let _monTimer=null;
 function stopMonitor(){if(_monTimer){clearInterval(_monTimer);_monTimer=null;}}
 function startMonitor(opts={}){const el=$('#monitorStat');if(!el)return;stopMonitor();
-  const stableMs=opts.stableMs||8000,startupMs=opts.startupMs||25000,maxMs=opts.maxMs||240000;
+  const stableMs=opts.stableMs||20000,startupMs=opts.startupMs||45000,maxMs=opts.maxMs||300000;
   let baseline=null,last=null,lastChange=Date.now(),start=Date.now(),saw=false,deadline=Date.now()+maxMs;
   el.textContent='🟢 监控中…';
   _monTimer=setInterval(async()=>{
