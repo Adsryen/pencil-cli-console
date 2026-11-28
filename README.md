@@ -29,7 +29,8 @@ pen.dev 是一款优秀的 AI 原生设计工具，但实践中有两处限制�
 - **视觉自查闭环** —— agent 截取的图会作为图片内容回喂进对话，让支持视觉的模型能自查自己的布局并迭代。
 - **零 npm 依赖** —— 只用 Node.js 内置模块和全局 `fetch`。无需安装步骤，没有 lockfile 烦恼。
 - **画布在官方 App 里看** —— 桌面 App 始终是渲染的唯一真相源；控制台从不在服务端复制或缓存画布图像。
-- **全量工具** —— agent 运行时从 `tools/list` 自动暴露 pen.dev MCP 的全部工具（execute / save / get_style / open_canvas / start_task / browser / read_skill…，pen.dev 以后新增工具会自动继承），并自带本地 `read_file / list_dir / find_files / write_file / delete_file`，可直接读写本机项目源码（用于"照现有代码复现 UI"等任务）。
+- **全量工具** —— agent 运行时从 `tools/list` 自动暴露 pen.dev MCP 的全部工具（execute / save / get_style / open_canvas / start_task / browser / read_skill…，pen.dev 以后新增工具会自动继承），并自带本地 `read_file / list_dir / find_files / write_file / delete_file / run_shell`，可直接读写本机项目源码（用于"照现有代码复现 UI"等任务）。
+- **受控 run_shell** —— 以 argv 方式直接执行单个白名单命令，**不经过任何 shell**（无管道/重定向/`$()`/反引号/PowerShell/cmd），从根上杜绝注入与"模型写不好 PowerShell"的问题；解释器（node/python/powershell/npm/make…）、破坏性（rm/del/format）、网络（curl/wget）命令一律拒绝。
 
 ## 工作原理
 
@@ -126,7 +127,8 @@ npm start
 - HTTP 服务只绑定 **127.0.0.1**；绝不暴露到你的网络。
 - 你的中转站 API Key 存放在**浏览器 `localStorage`**，随每个请求发给本地服务，由它转发给你的中转站。服务端**从不写盘**、也从不记录。
 - MCP 可执行文件每次调用都带硬超时拉起，且只传上面那组固定参数 —— Web 层不存在任意命令执行。
-- `write_file / delete_file` 会改动本机文件。默认不限根目录（本机单用户工具），**生产强烈建议设置 `PEN_AGENT_FS_ROOTS`**（`path.delimiter` 分隔的白名单目录）把读写限制在项目内；`delete_file` 只删文件、拒绝删目录，`write_file` 限 1MB。agent 不含执行任意 shell 命令的工具。
+- `write_file / delete_file` 会改动本机文件。默认不限根目录（本机单用户工具），**生产强烈建议设置 `PEN_AGENT_FS_ROOTS`**（`path.delimiter` 分隔的白名单目录）把读写限制在项目内；`delete_file` 只删文件、拒绝删目录，`write_file` 限 1MB。
+- `run_shell` 用 `spawn(shell:false)` 以 argv 直接执行**单个白名单命令**，不启动任何 shell，因此没有管道/重定向/命令替换/PowerShell/cmd 语法，也杜绝注入。默认白名单为常见只读/安全 CLI；**解释器（node/python/powershell/pwsh/cmd/sh/bash/npm/make/curl… 等能跑任意代码或联网的命令）与破坏性命令（rm/del/format/reg/taskkill…）一律拒绝**。可用 `PEN_SHELL_DISABLE=1` 完全关闭，`PEN_SHELL_ALLOW` / `PEN_SHELL_DENY` 覆盖名单。注意 Windows 下 `echo/dir/type` 等 cmd 内建因不经 shell 而无法作为程序运行（这是安全取舍）。白名单是护栏而非沙箱——真正强隔离请用容器。
 
 ## 常见问题
 

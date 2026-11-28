@@ -1,19 +1,48 @@
 // 自有 agent 循环：直连 OpenAI 兼容 endpoint（用户的中转站）。
 // 工具 = ① pen.dev MCP 全量工具（运行时从 tools/list 自动暴露，pen.dev 加了新工具会自动继承）
-//        ② 本地自研工具（screenshot 便捷封装 + read_file/list_dir/find_files/write_file/delete_file）
+//        ② 本地自研工具（screenshot 便捷封装 + read_file/list_dir/find_files/write_file/delete_file/run_shell）
 // api key 仅在内存中随请求发给中转站，绝不落盘/打印。
 import { callTool, textOf, imagesOf, listTools } from './mcp.mjs';
 import { callModel } from './providers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 
 // 本地文件读写根目录白名单（env PEN_AGENT_FS_ROOTS，用 path.delimiter 分隔）。
-// 未设置时不限制（本机 127.0.0.1 单用户工具）；生产建议设置以约束 write_file/delete_file。
+// 未设置时不限制（本机 127.0.0.1 单用户工具）；生产建议设置以约束 write_file/delete_file/run_shell cwd。
 const FS_ROOTS = (process.env.PEN_AGENT_FS_ROOTS || '').split(path.delimiter).map((s) => s.trim()).filter(Boolean);
 function fsAllowed(p) {
   if (!FS_ROOTS.length) return true;
   const abs = path.resolve(p);
   return FS_ROOTS.some((r) => { const ra = path.resolve(r); return abs === ra || abs.startsWith(ra + path.sep); });
+}
+
+// ---------- run_shell 安全策略（严格版）----------
+// 核心：用 spawn(shell:false) 直接执行 [程序, ...参数]，不启动 cmd/powershell/bash 任何 shell，
+// 因此不存在管道/重定向/$()/反引号/PowerShell 语句 —— 从根上规避模型不擅长写 PowerShell 的问题，
+// 也杜绝注入。再叠加：解释器/构建器/网络/破坏性命令一律禁（它们能跑任意代码，是白名单的后门）。
+const SHELL_DISABLED = !!process.env.PEN_SHELL_DISABLE;
+const DEFAULT_ALLOW = ['git','ls','dir','cat','type','echo','pwd','find','grep','rg','head','tail','wc','sort','uniq','tree','stat','which','where','file','du','df','env','printenv','date','whoami','uname','ver','ping','touch','mkdir','cp','copy','mv','move','tar','zip','unzip','7z','jq','code','ctest'];
+const DEFAULT_DENY = ['powershell','pwsh','ps','cmd','command','sh','bash','zsh','fish','node','python','python3','py','perl','ruby','php','deno','bun','make','cmake','ninja','xargs','eval','exec','alias','rm','rmdir','del','erase','format','mkfs','dd','shutdown','reboot','halt','poweroff','init','reg','sc','diskpart','chkdsk','sudo','runas','icacls','takeown','chmod','chown','kill','taskkill','killall','ln','mount','umount','fdisk','systemctl','service','curl','wget','npm','npx','pnpm','yarn','corepack','pip','pip3','poetry','conda','go','cargo','dotnet','java','javac','openssl','sed','awk','ssh','scp','docker','kubectl','wsl'];
+const SHELL_ALLOW = new Set(((process.env.PEN_SHELL_ALLOW || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).length) ? process.env.PEN_SHELL_ALLOW.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) : DEFAULT_ALLOW);
+const SHELL_DENY = new Set((process.env.PEN_SHELL_DENY || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).concat(DEFAULT_DENY));
+// argv 模式本不需要 shell 元字符；一旦出现即拒（防模型把整条 shell/PS 语句塞进来）
+const SHELL_METACHAR = /[;&|<>`$(){}\n\r]/;
+export function shellCheck(command, args = []) {
+  if (SHELL_DISABLED) return 'SHELL_DISABLED（PEN_SHELL_DISABLE=1，run_shell 已关闭）';
+  const argArr = Array.isArray(args) ? args.map(String) : [];
+  const full = [String(command || ''), ...argArr].join(' ');
+  if (!String(command || '').trim()) return 'EMPTY';
+  if (full.length > 2000) return 'TOO_LONG';
+  if (SHELL_METACHAR.test(full)) return 'NO_SHELL_SYNTAX：不允许 ; | & < > $ ( ) { } 反引号/换行 等 shell 语法（本工具不经 shell 执行，请用 args 数组传参）';
+  const prog = String(command).trim().split(/\s+/)[0].toLowerCase().replace(/^.*[\\/]/, '');
+  if (SHELL_DENY.has(prog)) return 'DENIED: ' + prog + '（解释器/构建器/网络/破坏性/系统命令被禁止，避免绕过白名单）';
+  if (!SHELL_ALLOW.has(prog)) return 'NOT_ALLOWED: ' + prog + '（不在白名单；如确需可设 PEN_SHELL_ALLOW）';
+  const low = full.toLowerCase();
+  if (/\bgit\s+push\b.*(\s-f\b|\s--force\b|--delete\b)/.test(low)) return 'DENIED: git push 强推/删除';
+  if (/\bgit\s+(reset\s+--hard|clean\s+-[fd])/.test(low)) return 'DENIED: git 破坏性重置/清理';
+  if (/\s--no-verify\b/.test(low)) return 'DENIED: --no-verify 绕过校验';
+  return null; // 通过
 }
 
 let _skillCache = null;
@@ -31,6 +60,7 @@ const SYSTEM = `你是 pen.dev 画布上的设计 agent，通过工具直接创�
 - 遵循 pen.dev schema：不支持百分比/vh/calc；text 必须有 fill 才可见；layout 只在 frame 上。
 - 并行：需要多方案对比时用 spawn_agents 扇出多个内置 agent（不受套餐并发限制），各自给 containerNodes。
 - 本地文件：用户给出本地路径或要求"照现有代码复现 UI"时，先用 list_dir / find_files / read_file 去看项目源码，不要说读不了；需要产出/修改文件时用 write_file，删除用 delete_file（仅限允许的根目录内，禁删目录）。
+- 命令：run_shell 只按 argv 执行单个白名单命令（不经 shell，没有管道/重定向/PowerShell；解释器与破坏性命令被禁止）。要跑测试/构建优先用 read_file/write_file 与 pen.dev 工具，不要试图用 shell 拼复杂语句。
 - 其它 pen.dev 能力（get_style 取风格、save 保存、open_canvas 打开文档、start_task 起任务、browser 浏览器）都可直接调用。`;
 
 // ---------- ② 本地自研工具定义 ----------
@@ -42,6 +72,9 @@ const LOCAL_TOOLS = [
   { type: 'function', function: { name: 'write_file', description: '写入/覆盖本机文本文件（UTF-8）。仅限允许的根目录内；append=true 追加。用于生成代码或修改文件。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' }, content: { type: 'string', description: '要写入的内容' }, append: { type: 'boolean', description: '是否追加，默认覆盖' } }, required: ['path', 'content'] } } },
   { type: 'function', function: { name: 'delete_file', description: '删除本机单个文件（仅限允许根目录内，禁止删除目录）。', parameters: { type: 'object', properties: { path: { type: 'string', description: '文件绝对路径' } }, required: ['path'] } } },
 ];
+if (!SHELL_DISABLED) {
+  LOCAL_TOOLS.push({ type: 'function', function: { name: 'run_shell', description: '以 argv 方式直接运行【单个白名单命令】（不经任何 shell：无管道/重定向/PowerShell/cmd，杜绝注入）。command=程序名，args=参数数组。仅白名单命令；解释器(node/python/powershell等)、破坏性(rm/del)、网络(curl)、构建(npm/make)命令被拒。', parameters: { type: 'object', properties: { command: { type: 'string', description: '可执行程序名，如 git / ls / node 的白名单项' }, args: { type: 'array', items: { type: 'string' }, description: '参数数组（不要用 shell 语法）' }, cwd: { type: 'string', description: '工作目录（可选，须在允许根内）' } }, required: ['command'] } } });
+}
 
 // ---------- ① MCP 全量工具（动态，缓存）----------
 let _mcpToolsCache = null;
@@ -66,11 +99,24 @@ export async function getToolDefinitions(force = false) {
 
 // ---------- 工具执行路由 ----------
 async function forwardMcp(name, a, uri) {
-  // execute / spawn_agents 需要绑定当前会话文档 uri
   if (name === 'execute') { const o = await callTool('execute', { uri, input: a.input }); return { content: textOf(o), imgs: imagesOf(o) }; }
   if (name === 'spawn_agents') { const o = await callTool('spawn_agents', { uri, config: a.config }); return { content: textOf(o) }; }
   const o = await callTool(name, a);
   return { content: textOf(o), imgs: imagesOf(o) };
+}
+
+async function execArgv(prog, args, cwd) {
+  return new Promise((resolve) => {
+    let cp;
+    try { cp = spawn(prog, args, { cwd, shell: false, windowsHide: true }); }
+    catch (e) { return resolve({ code: -1, stdout: '', stderr: 'SPAWN ERROR: ' + (e.message || e) }); }
+    let so = '', se = '', done = false;
+    const timer = setTimeout(() => { if (!done) { try { cp.kill(); } catch {} se += '\n[超时终止 60s]'; } }, 60000);
+    cp.stdout?.on('data', (d) => { so += d; if (so.length > 200000) cp.kill(); });
+    cp.stderr?.on('data', (d) => { se += d; if (se.length > 200000) cp.kill(); });
+    cp.on('error', (e) => { done = true; clearTimeout(timer); resolve({ code: -1, stdout: so, stderr: se + 'ERROR: ' + (e.message || e) }); });
+    cp.on('close', (c) => { done = true; clearTimeout(timer); resolve({ code: c, stdout: so, stderr: se }); });
+  });
 }
 
 // 单个工具调用 -> 本地处理 或 MCP 转发（导出供测试）
@@ -127,6 +173,18 @@ export async function runTool(tc, uri) {
       const p = String(a.path || ''); if (!fsAllowed(p)) return { content: 'FORBIDDEN: 路径不在允许根目录内' };
       try { const st = fs.statSync(p); if (st.isDirectory()) return { content: 'ERROR: 拒绝删除目录，只允许删除文件' }; fs.rmSync(p); return { content: `OK 已删除 ${p}` }; }
       catch (e) { return { content: 'ERROR: ' + (e.message || e) }; }
+    }
+    case 'run_shell': {
+      const argArr = Array.isArray(a.args) ? a.args.map(String) : [];
+      const verdict = shellCheck(a.command, argArr);
+      if (verdict) return { content: 'SHELL DENIED: ' + verdict, error: true };
+      const cwd = a.cwd && fsAllowed(a.cwd) ? a.cwd : process.cwd();
+      const parts = String(a.command).trim().split(/\s+/);
+      const prog = parts[0];
+      const args = argArr.length ? argArr : parts.slice(1);
+      const r = await execArgv(prog, args, cwd);
+      const out = (r.stdout || '') + (r.stderr ? (r.stdout ? '\n' : '') + '[stderr]\n' + r.stderr : '');
+      return { content: (out || '(无输出)') + `\n[exit ${r.code}]`, error: r.code !== 0 && r.code !== -1 ? false : r.code === -1 };
     }
     default: return forwardMcp(tc.name, a, uri);
   }
