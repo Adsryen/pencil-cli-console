@@ -313,6 +313,15 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, parseAppState(textOf(st)));
     }
 
+    // @ 提及数据源：可复用组件 + 顶层图层（frame）
+    if (req.method === 'GET' && pathname === '/api/components') {
+      const uri = url.searchParams.get('uri') || '';
+      const st = await callTool('get_app_state', {});
+      const { components } = parseAppState(textOf(st));
+      const fr = await callTool('execute', { uri, input: 'Get(document,(n,c)=>c.depth===1&&Print(n.id,"|",n.name))' });
+      return json(res, 200, { components, frames: parseFrames(printOf(fr)) });
+    }
+
     // 图层树（像 pen.dev 官方「图层」面板）：遍历全文档节点，输出 depth/id/type/name
     if (req.method === 'GET' && pathname === '/api/tree') {
       const uri = url.searchParams.get('uri') || '';
