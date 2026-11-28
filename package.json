@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node src/server.mjs",
-    "test": "node test/test_providers.mjs"
+    "test": "node test/test_providers.mjs && node test/test_filetools.mjs"
   },
   "license": "MIT",
   "dependencies": {}

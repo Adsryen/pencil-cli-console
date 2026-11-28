@@ -66,6 +66,11 @@ await sleep(1200);
 const back = await send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `fetch('/api/config').then(r=>r.json()).then(j=>j.model)` });
 console.log('=== MODEL AUTOSAVE PROBE ===', JSON.stringify(back.result?.result?.value ?? back.result?.value));
 
+// Markdown 渲染 + XSS 防护 + 复制按钮 检查
+const renderExpr = "(function(){var bt=String.fromCharCode(96);var out=md('**bold** and '+bt+'code'+bt+'\\n- item1\\n- item2\\n## Head');var xss=md('<img src=x onerror=alert(1)>');return JSON.stringify({mdHasB:out.indexOf('<b>')>=0,mdHasCode:out.indexOf('<code>')>=0,mdHasLi:out.indexOf('<li>')>=0,mdHasH2:out.indexOf('<h2>')>=0,xssSafe:(xss.indexOf('<img')<0&&xss.indexOf('&lt;')>=0),copyBtns:document.querySelectorAll('#slist .cp').length,copyTextDefined:(typeof copyText==='function'),readToolInSystem:(typeof SYSTEM!=='undefined')});})()";
+const render = await send('Runtime.evaluate', { returnByValue: true, expression: renderExpr });
+console.log('=== RENDER/COPY CHECK ===', render.result?.result?.value ?? JSON.stringify(render));
+
 try { ws.close(); } catch {}
 try { chrome.kill(); } catch {}
 process.exit(0);

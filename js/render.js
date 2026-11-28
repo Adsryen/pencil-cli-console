@@ -13,7 +13,7 @@ function renderAssistant(m){const d=document.createElement('div');d.className='m
   head.innerHTML=`<span class="av">A</span><span class="mn">${esc(m.model||'agent')}</span><span class="mt">· ${fmtDur(m.elapsedMs)} · ${m.usage?.rounds||0} 轮</span>`;d.appendChild(head);
   if(m.thinking){const th=document.createElement('div');th.className='think';th.innerHTML='<span class="dot"></span>思考中…';d.appendChild(th);}
   for(const b of (m.blocks||[])){
-    if(b.type==='text'){const t=document.createElement('div');t.className='txt';t.textContent=b.text;d.appendChild(t);}
+    if(b.type==='text'){const t=document.createElement('div');t.className='txt';t.innerHTML=md(b.text);d.appendChild(t);}
     else if(b.type==='tools'){d.appendChild(renderToolGroup(b.calls));}}
   if(m.error){const e=document.createElement('div');e.className='errbox';e.textContent=m.error;d.appendChild(e);}
   return d;}
