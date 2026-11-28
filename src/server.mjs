@@ -3,6 +3,7 @@
 // apiKey 由前端随请求体带入、只转发给中转站，服务端绝不打印/落盘
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { callTool, textOf, imagesOf, printOf, getMcpConfig, setMcpConfig, MCP_PRESETS, defaultMcpConfig } from './mcp.mjs';
@@ -17,7 +18,7 @@ const MAX_BODY = 4 * 1024 * 1024;
 // 统一配置持久化：MCP 服务器 + 模型供应商，存 .data/config.json（已 gitignore，仅本机）。
 // 注意：该文件会包含模型 API Key（明文本地文件，127.0.0.1 单用户工具）；换机/换浏览器也不丢。
 // 若想避免 key 落盘，可把 model.key 留空、仅靠浏览器 localStorage 提供。
-const CFG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '.data', 'config.json');
+const CFG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.data', 'config.json');
 let _modelConfig = {};
 function loadConfig() {
   try { const doc = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); if (doc.mcp) setMcpConfig(doc.mcp); _modelConfig = doc.model || {}; } catch { /* 用默认 */ }
@@ -32,9 +33,83 @@ function saveConfig(patch) {
 }
 loadConfig();
 
+// 仓库根目录（server 在 src/ 下）：静态资源 /css/*、/js/* 从这里读
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// ---------- /api/documents：pen.dev 桌面 App 打开的标签页列表 ----------
+// App 把打开的标签记录在 desktop-tabs.json（Windows: %APPDATA%\Pen\，macOS: ~/Library/Application Support/Pen/，
+// Linux: ~/.config/Pen/；可用环境变量 PEN_TABS_FILE 覆盖）。解析失败/文件缺失时回退 get_app_state 取活动 uri。
+function penTabsFile() {
+  if (process.env.PEN_TABS_FILE) return process.env.PEN_TABS_FILE;
+  const home = os.homedir() || '';
+  if (process.platform === 'win32') return path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'Pen', 'desktop-tabs.json');
+  if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'Pen', 'desktop-tabs.json');
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'Pen', 'desktop-tabs.json');
+}
+function fileNameOfUri(u) {
+  const s = String(u);
+  let name = s.split(/[\\/]/).filter(Boolean).pop() || s;
+  try { name = decodeURIComponent(name); } catch { /* 非法转义序列时保留原文 */ }
+  return name;
+}
+async function listDocuments() {
+  try {
+    const doc = JSON.parse(fs.readFileSync(penTabsFile(), 'utf8'));
+    const uris = Array.isArray(doc.uris) ? doc.uris.filter((u) => typeof u === 'string' && u.trim()) : [];
+    if (uris.length) {
+      const active = typeof doc.active === 'string' ? doc.active.trim() : '';
+      return { documents: uris.map((uri) => ({ name: fileNameOfUri(uri), uri, active: !!active && uri === active })) };
+    }
+  } catch { /* 文件缺失/JSON 损坏 -> 回退 */ }
+  try {
+    const st = await callTool('get_app_state', {}, 15000);
+    const m = textOf(st).match(/active canvas editor URI:\s*`?([^`\r\n]+)`?/i);
+    const uri = ((m && m[1]) || '').trim();
+    if (/^(file|https?):/i.test(uri)) return { documents: [{ name: fileNameOfUri(uri), uri, active: true }] };
+  } catch { /* MCP 也不可用 -> 空列表 */ }
+  return { documents: [] };
+}
+
+// ---------- 静态资源：/css/* 与 /js/*，仅服务仓库根内对应子目录 ----------
+const MIME = {
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json; charset=utf-8',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.map': 'application/json; charset=utf-8',
+};
+function serveStatic(res, pathname) {
+  let rel;
+  try { rel = decodeURIComponent(pathname.slice(1)); } catch { return json(res, 400, { error: 'bad path' }); }
+  rel = rel.replace(/\\/g, '/'); // Windows 反斜杠同样当分隔符，防止绕过
+  const parts = rel.split('/').filter(Boolean);
+  if (!parts.length || (parts[0] !== 'css' && parts[0] !== 'js')) return json(res, 403, { error: 'forbidden' });
+  if (parts.some((p) => p === '..' || p === '.')) return json(res, 403, { error: 'forbidden' });
+  const file = path.resolve(ROOT_DIR, ...parts);
+  if (file !== ROOT_DIR && !file.startsWith(ROOT_DIR + path.sep)) return json(res, 403, { error: 'forbidden' }); // 最终兜底：规范化后必须仍在仓库根内
+  let st; try { st = fs.statSync(file); } catch { return json(res, 404, { error: 'not found' }); }
+  if (!st.isFile()) return json(res, 403, { error: 'forbidden' });
+  let buf; try { buf = fs.readFileSync(file); } catch (e) { return json(res, 500, { error: String((e && e.message) || e) }); }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': buf.length, 'Cache-Control': 'no-cache' });
+  res.end(buf);
+}
+
+// index.html 在仓库根目录（server 在 src/ 下）
 let _html = null;
 function getIndexHtml() {
-  if (_html === null) { try { _html = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8'); } catch { _html = ''; } }
+  if (_html === null) { try { _html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'); } catch { _html = ''; } }
   return _html;
 }
 
@@ -140,6 +215,16 @@ const server = http.createServer(async (req, res) => {
       return res.end(html);
     }
 
+    // 前端拆分产物静态资源
+    if (req.method === 'GET' && (pathname === '/css' || pathname.startsWith('/css/') || pathname === '/js' || pathname.startsWith('/js/'))) {
+      return serveStatic(res, pathname);
+    }
+
+    // pen.dev 打开的文档标签列表（前端文档切换器数据源）
+    if (req.method === 'GET' && pathname === '/api/documents') {
+      return json(res, 200, await listDocuments());
+    }
+
     // 会话 API
     if (seg[0] === 'api' && seg[1] === 'sessions') {
       if (req.method === 'GET' && seg.length === 2) return json(res, 200, { sessions: listSessions() });
@@ -174,7 +259,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathname === '/api/state') {
-      const uri = decodeURIComponent(url.searchParams.get('uri') || '');
+      const uri = url.searchParams.get('uri') || ''; // searchParams 已解码，不能再 decodeURIComponent（路径含 % 时会误解码/抛错）
       const st = await callTool('get_app_state', {});
       const fr = await callTool('execute', { uri, input: 'Get(document,(n,c)=>c.depth===1&&Print(n.id,"|",n.name))' });
       return json(res, 200, { appState: textOf(st), frames: parseFrames(printOf(fr)) });

@@ -1,5 +1,5 @@
 // 单测 providers.mjs：不联网，桩 fetch 验证请求转换与响应归一
-import { callModel } from './providers.mjs';
+import { callModel } from '../src/providers.mjs';
 
 let lastReq = null;
 globalThis.fetch = async (url, opts) => {

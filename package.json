@@ -7,8 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node test_providers.mjs"
+    "start": "node src/server.mjs",
+    "test": "node test/test_providers.mjs"
   },
   "license": "MIT",
   "dependencies": {}

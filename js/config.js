@@ -1,0 +1,24 @@
+/* config.js — 设置弹层：模型供应商 + pen.dev MCP 服务器 */
+const CFG='pencil_console_cfg';
+function loadModel(){try{const c=JSON.parse(localStorage.getItem(CFG)||'{}');$('#m_base').value=c.base||'';$('#m_key').value=c.key||'';$('#m_model').value=c.model||'';$('#m_provider').value=c.provider||'openai';updateBadge();}catch{}}
+function applyModel(m){if(!m)return;if(m.provider)$('#m_provider').value=m.provider;if(m.base!=null)$('#m_base').value=m.base;if(m.key!=null)$('#m_key').value=m.key;if(m.model!=null)$('#m_model').value=m.model;updateBadge();}
+function saveModel(){localStorage.setItem(CFG,JSON.stringify(cfg()));updateBadge();}
+function updateBadge(){const c=cfg();$('#mb_model').textContent=(c.provider!=='openai'?c.provider+' · ':'')+(c.model||'未配置');}
+function fillMcpForm(m){$('#t_transport').value=m.transport||'stdio';$('#c_command').value=m.command||'';$('#c_args').value=(m.args||[]).join('\n');$('#c_cwd').value=m.cwd||'';$('#c_shell').value=m.shell?'1':'0';
+  $('#c_env').value=Object.entries(m.env||{}).map(([k,v])=>k+'='+v).join('\n');$('#h_url').value=m.url||'';$('#h_headers').value=m.headers&&Object.keys(m.headers).length?JSON.stringify(m.headers):'';syncTransportUI();}
+function readMcpForm(){const transport=$('#t_transport').value;const o={transport,shell:$('#c_shell').value==='1'};
+  if(transport==='stdio'){o.command=$('#c_command').value.trim();o.args=$('#c_args').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);o.cwd=$('#c_cwd').value.trim();o.env={};for(const l of $('#c_env').value.split(/\r?\n/)){const m=l.match(/^([^=]+)=(.*)$/);if(m)o.env[m[1].trim()]=m[2];}o.url='';o.headers={};}
+  else{o.command='';o.args=[];o.env={};o.cwd='';o.url=$('#h_url').value.trim();try{o.headers=$('#h_headers').value.trim()?JSON.parse($('#h_headers').value):{};}catch{o.headers={};}}
+  return o;}
+function syncTransportUI(){const http=$('#t_transport').value==='http';$('#stdioFields').style.display=http?'none':'';$('#httpFields').style.display=http?'':'none';}
+async function loadConfig(){try{const j=await api('/api/config');
+  const provs=(j.providers&&j.providers.length)?j.providers:DEF_PROVIDERS;$('#m_provider').innerHTML=provs.map(p=>`<option value="${esc(p.type)}">${esc(p.label||p.type)}</option>`).join('');
+  PRESETVALS=j.presetValues||{};$('#p_preset').innerHTML='<option value="">（当前/自定义）</option>'+(j.presets||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.label||p.id)}</option>`).join('');
+  // 模型配置：服务端文件为主源，缺省回退 localStorage
+  if(j.model&&(j.model.base||j.model.model||j.model.key||j.model.provider))applyModel(j.model);else loadModel();
+  fillMcpForm(j.mcp||{});}catch(e){log('配置加载失败: '+e.message);$('#m_provider').innerHTML=DEF_PROVIDERS.map(p=>`<option value="${esc(p.type)}">${esc(p.label)}</option>`).join('');loadModel();}}
+function openCfg(tab){$('#cfgModal').style.display='flex';switchTab(tab||'model');}
+function closeCfg(){$('#cfgModal').style.display='none';}
+function switchTab(t){$$('#cfgModal .tab').forEach(el=>el.classList.toggle('on',el.dataset.tab===t));$('#tab-model').style.display=t==='model'?'':'none';$('#tab-mcp').style.display=t==='mcp'?'':'none';}
+async function saveAll(){saveModel();try{const j=await api('/api/config',{mcp:readMcpForm(),model:cfg()});log('配置已持久化到 .data/config.json（'+(j.mcp.transport||'stdio')+' · '+(j.model&&j.model.model||'模型未填')+'）');}catch(e){log('保存失败: '+e.message);}}
+async function testMcp(){try{$('#mcpStat').textContent='测试中…';const j=await api('/api/selection');$('#mcpStat').textContent=`✅ 选中 ${(j.selected||[]).length} / 组件 ${(j.components||[]).length}`;log('MCP 连接正常');}catch(e){$('#mcpStat').textContent='❌ '+e.message;log('MCP 连接失败: '+e.message);}}

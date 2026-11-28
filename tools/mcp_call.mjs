@@ -1,5 +1,5 @@
 // 一次性驱动脚本：node mcp_call.mjs <tool> [jsonArgsFile|jsonInline] ；tool=__list__ 列工具
-import { callTool, textOf, imagesOf, printOf } from './mcp.mjs';
+import { callTool, textOf, imagesOf, printOf } from '../src/mcp.mjs';
 import fs from 'node:fs';
 
 const [tool, argRaw] = process.argv.slice(2);

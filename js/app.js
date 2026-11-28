@@ -1,0 +1,18 @@
+/* app.js — 事件绑定 + 启动初始化（初始化调用全站唯一入口，勿在其他文件顶层调用） */
+$('#send').onclick=sendChat;$('#stop').onclick=()=>{if(CTRL)CTRL.abort();};
+$('#input').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')sendChat();});
+$('#newSess').onclick=newSession;$('#refresh').onclick=refresh;
+$('#docsRefresh').onclick=loadDocuments;$('#uriToggle').onclick=toggleDocMode;
+$('#uri').onchange=refresh;
+$('#uriManual').addEventListener('keydown',e=>{if(e.key==='Enter')refresh();});
+$('#attachSel').onclick=attachSelected;
+$('#cfgBtn').onclick=()=>openCfg('model');$('#cfgClose').onclick=closeCfg;$('#cfgSave').onclick=saveAll;$('#mcpTest').onclick=testMcp;
+$$('#cfgModal .tab').forEach(el=>el.onclick=()=>switchTab(el.dataset.tab));
+$('#cfgModal').onclick=e=>{if(e.target.id==='cfgModal')closeCfg();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cfgModal').style.display==='flex')closeCfg();});
+$('#t_transport').onchange=syncTransportUI;
+$('#p_preset').onchange=e=>{const v=PRESETVALS[e.target.value];if(v)fillMcpForm(v);};
+['m_base','m_key','m_model','m_provider'].forEach(id=>$('#'+id).addEventListener('change',saveModel));
+
+/* 初始化（唯一一处） */
+loadConfig();loadSessions();loadDocuments();refresh();newSession();

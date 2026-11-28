@@ -43,7 +43,9 @@ function callStdio(name, args, timeoutMs) {
     });
     child.stderr.on('data', () => {});
     child.on('error', (e) => done(reject, new Error('无法启动 MCP 进程（检查命令/路径/PEN_MCP_EXE）: ' + (e.message || e))));
-    const send = (o) => child.stdin.write(JSON.stringify(o) + '\n');
+    // stdin 写失败（子进程提前退出导致 EPIPE）会让 stream 'error' 无人监听 -> 整个进程崩溃，必须兜住
+    child.stdin.on('error', (e) => done(reject, new Error('MCP stdin 写入失败（进程可能已退出）: ' + (e.message || e))));
+    const send = (o) => { try { child.stdin.write(JSON.stringify(o) + '\n'); } catch (e) { done(reject, new Error('MCP stdin 写入失败: ' + (e.message || e))); } };
     const rpc = (method, params) => new Promise((res) => { const id = ++idc; pending[id] = res; send({ jsonrpc: '2.0', id, method, params }); });
     (async () => {
       try {

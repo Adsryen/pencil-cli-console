@@ -1,0 +1,64 @@
+// 真浏览器 e2e：无头 Chrome + CDP，加载控制台页面，捕获运行时异常并检查 DOM 状态
+// 用法：node test/e2e.mjs [baseUrl]   默认 http://127.0.0.1:8790/
+import { spawn } from 'node:child_process';
+
+const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const PORT = 9333;
+const BASE = process.argv[2] || 'http://127.0.0.1:8790/';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--disable-gpu', '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+process.on('exit', () => { try { chrome.kill(); } catch {} });
+
+async function jget(path) { const r = await fetch(`http://127.0.0.1:${PORT}${path}`); return r.json(); }
+let version = null;
+for (let i = 0; i < 40; i++) { try { version = await jget('/json/version'); if (version?.Browser) break; } catch {} await sleep(250); }
+if (!version?.Browser) { console.log('FAIL: chrome devtools 未就绪'); process.exit(1); }
+
+// 新建标签页导航到 BASE（新版 Chrome /json/new 需 PUT）
+let target = null;
+try { target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(BASE)}`, { method: 'PUT' })).json(); } catch {}
+if (!target?.webSocketDebuggerUrl) {
+  const list = await jget('/json');
+  target = list.find((t) => t.type === 'page') || list[0];
+}
+
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+let id = 0; const pend = {}; const errors = []; const consoleErrs = [];
+const send = (method, params = {}) => new Promise((res) => { const i = ++id; pend[i] = res; ws.send(JSON.stringify({ id: i, method, params })); });
+ws.onmessage = (ev) => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pend[m.id]) { pend[m.id](m); delete pend[m.id]; return; }
+  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text || 'exception');
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') consoleErrs.push((m.params.args || []).map((a) => a.value ?? a.description ?? '').join(' '));
+  if (m.method === 'Log.entryAdded' && m.params.entry?.level === 'error') consoleErrs.push('[log] ' + m.params.entry.text);
+};
+await new Promise((r) => { ws.onopen = r; });
+
+await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+if (!target.url || target.url === 'about:blank') await send('Page.navigate', { url: BASE });
+await sleep(5000); // 等异步初始化 + 网络（/api/config /api/documents /api/state 等）
+
+const probe = await send('Runtime.evaluate', {
+  returnByValue: true,
+  expression: `(()=>{const q=s=>document.querySelector(s);return{
+    title:document.title,
+    docOptions:document.querySelectorAll('#uri option').length,
+    docSelected:q('#uri')?q('#uri').value:null,
+    providerOptions:document.querySelectorAll('#m_provider option').length,
+    presetOptions:document.querySelectorAll('#p_preset option').length,
+    hasUriManual:!!q('#uriManual'),
+    threadChildren:q('#thread')?q('#thread').children.length:-1,
+    framesRows:document.querySelectorAll('#frames .frow').length,
+    leftoverTemplate:document.body.innerText.includes('每路任务')||document.body.innerText.includes('发起并行'),
+    styleLoaded:getComputedStyle(q('body')).backgroundColor
+  };})()`,
+});
+
+console.log('=== DOM PROBE ===');
+console.log(JSON.stringify(probe.result?.value ?? probe, null, 2));
+console.log('=== RUNTIME EXCEPTIONS ===', errors.length ? errors : 'none ✅');
+console.log('=== CONSOLE ERRORS ===', consoleErrs.length ? consoleErrs.slice(0, 10) : 'none ✅');
+try { ws.close(); } catch {}
+try { chrome.kill(); } catch {}
+process.exit(0);
